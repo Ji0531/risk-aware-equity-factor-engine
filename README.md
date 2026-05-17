@@ -2,106 +2,101 @@
 
 **From Alpha Signals to Cost-Aware Portfolio Risk Validation**
 
-> “I did not just backtest factors; I built a credible research and risk engine.”
+> I did not just backtest factors; I built a credible research and risk engine.
 
-This repository is a recruiting-grade quantitative finance project for Quant Research, Systematic Equity, Portfolio Analyst, Market Risk, and Quant Developer roles. The project is not marketed as a market-beating strategy. It is a research platform for testing whether equity factor ideas remain credible after point-in-time data controls, transaction costs, capacity, risk attribution, VaR/ES, stress testing, walk-forward validation, and model-risk discipline.
+This repository implements an end-to-end systematic equity research platform that tests whether factor ideas survive point-in-time controls, transaction costs, capacity, risk attribution, VaR/ES, stress testing, regime overlays, and validation diagnostics.
 
-## Executive charter
+The project is designed for quant research, systematic equity, portfolio analyst, market risk, and quant developer recruiting. It is not a live trading system and does not claim market-beating performance.
 
-### Project thesis
+## What this project demonstrates
 
-Known equity factors such as value, momentum, quality, and low volatility are not the differentiated part of this project. The differentiated part is a reproducible engine that tests whether those ideas survive implementation frictions:
+- Point-in-time data discipline and explicit leakage tests.
+- Public MVP data route with disclosed survivorship limitations.
+- WRDS/CRSP/Compustat/CCM route prepared and entitlement-probed.
+- Momentum, low-volatility, liquidity, and composite signal diagnostics.
+- Baseline portfolios, constrained MVO portfolios, and fallback logic.
+- Gross, linear-net, spread-net, impact-net, and capacity-adjusted results.
+- Transaction-cost and capacity analytics with ADV participation diagnostics.
+- VaR/ES, drawdown, factor attribution, sector exposure, risk contribution, and stress tests.
+- Conservative regime overlay for exposure scaling and downside control, not alpha timing.
+- Validation appendix with subperiods, cost sensitivity, purged CV, bootstrap uncertainty, PBO-style overfitting warning, and failure cases.
+- Streamlit dashboard, model validation memo, final report, resume bullets, and interview pitch.
 
-- point-in-time data availability and leakage checks;
-- public-only versus institutional data limitations;
-- transaction costs, spread proxy, square-root impact, and ADV participation limits;
-- portfolio constraints, covariance instability, and fallback logic;
-- drawdown, factor attribution, VaR/Expected Shortfall, and stress scenarios;
-- walk-forward validation, robustness, negative results, and model-risk documentation.
+## Current conclusion
 
-### Default MVP route
+The validation gate supports the conclusion:
 
-The MVP uses the public-only route:
+```text
+research_supported_with_limitations
+```
 
-- **Prices:** `yfinance` fallback unless Tiingo or Alpha Vantage keys are available.
-- **Benchmark factors:** Kenneth French Data Library.
-- **Fundamentals:** deferred until SEC EDGAR/companyfacts pipeline is ready.
-- **Signals in MVP:** momentum 12-1, low volatility, liquidity screen/penalty. Value and quality are explicitly marked deferred if PIT fundamentals are unavailable.
-- **Database:** DuckDB for local reproducibility.
-- **Universe:** 50–150 liquid U.S. large-cap names, with explicit survivorship-bias disclosure.
+The important limitation is that the PBO-style proxy failed, so strategy selection should not be framed as a finalized deployable strategy. The platform is credible as a research/risk engine and as a foundation for the WRDS-enhanced institutional replication route.
 
-### Pre-registered research questions
-
-1. **Signal validity:** Do value, momentum, quality, and low-volatility signals show positive information coefficient or spread returns after winsorization, z-scoring, and sector neutralization?
-2. **Implementation validity:** Do factor portfolios retain economically meaningful performance after transaction costs, turnover limits, and capacity constraints?
-3. **Risk validity:** Does risk-aware construction reduce drawdown, tail loss, unintended sector/factor concentration, and VaR/ES exposure versus naive rank-weighting?
-4. **Regime overlay validity:** Does conservative exposure scaling improve downside risk net of costs without relying on unstable factor timing?
-5. **Robustness:** Are results directionally stable across subperiods, rebalance frequencies, transaction cost assumptions, universe choices, covariance estimators, and portfolio constraints?
-
-No final performance claim is allowed until these questions are documented and tested.
-
-## Build order
-
-1. PIT data pipeline and audit tests.
-2. Benchmark factor replication and signal diagnostics.
-3. Baseline rank portfolio and gross backtest.
-4. Costs and capacity before advanced optimization.
-5. Constrained optimizer and risk attribution.
-6. Walk-forward validation and failure cases.
-7. Conservative regime overlay last.
-
-## Week 1 acceptance gate
-
-Week 1 is a scope, reproducibility, and architecture gate. No modeling yet.
-
-- [ ] Repository skeleton exists.
-- [ ] Config files exist and lock default assumptions.
-- [ ] SQL schema exists and initializes a DuckDB database.
-- [ ] Research questions are written before results.
-- [ ] Public-only limitations are documented.
-- [ ] Data acceptance gate is defined for Week 2.
-- [ ] `pytest` smoke tests pass.
-
-## Quick start
+## Reproduce the project locally
 
 ```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
+conda create -n risk-factor python=3.12 -y
+conda activate risk-factor
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+cp .env.example .env
+```
+
+Then run the pipeline in order:
+
+```bash
 python -m src.data.database --init --db data/processed/research.duckdb --schema sql/schema.sql
+python -m src.data.universe_builder --db data/processed/research.duckdb --schema sql/schema.sql
+python -m src.data.run_data_pipeline --vendor tiingo --start 2010-01-01 --sleep-seconds 3 --max-retries 6 --backoff-seconds 60
+python -m src.signals.run_signal_pipeline --db data/processed/research.duckdb --config configs/signals.yaml --output-dir data/processed/signals
+python -m src.backtest.run_baseline_backtest --db data/processed/research.duckdb --backtest-config configs/backtest.yaml --optimizer-config configs/optimizer.yaml --output-dir data/processed/backtests
+python -m src.execution.run_cost_capacity --db data/processed/research.duckdb --backtest-dir data/processed/backtests --execution-config configs/execution.yaml --output-dir data/processed/costs_capacity
+python -m src.backtest.run_optimized_backtest --db data/processed/research.duckdb --optimizer-config configs/optimizer.yaml --output-dir data/processed/optimized
+python -m src.risk.run_risk_report --db data/processed/research.duckdb --risk-config configs/risk.yaml --backtest-dir data/processed/backtests --cost-dir data/processed/costs_capacity --optimized-dir data/processed/optimized --output-dir data/processed/risk
+python -m src.regime.run_regime_overlay --db data/processed/research.duckdb --regime-config configs/regime.yaml --cost-dir data/processed/costs_capacity --optimized-dir data/processed/optimized --output-dir data/processed/regime
+python -m src.backtest.run_validation_report --db data/processed/research.duckdb --validation-config configs/validation.yaml --cost-dir data/processed/costs_capacity --optimized-dir data/processed/optimized --risk-dir data/processed/risk --regime-dir data/processed/regime --signal-dir data/processed/signals --output-dir data/processed/validation
+python -m src.reporting.run_packaging --project-root . --output-dir docs --include-pdf
+```
+
+Run tests:
+
+```bash
 pytest -q
 ```
 
-Expected Week 1 output:
+Launch the dashboard:
 
-```text
-Initialized DuckDB database at data/processed/research.duckdb
-... tests passed ...
+```bash
+streamlit run dashboard/app.py
 ```
 
-## Repository map
+## Main artifacts
 
 ```text
-configs/        YAML experiment assumptions and gates
-sql/            DuckDB schema and future WRDS/SEC SQL views
-src/            Modular research engine source code
-notebooks/      Presentation notebooks; not the production engine
-dashboard/      Streamlit dashboard scaffold
-tests/          Leakage, schema, cost, risk, and validation tests
-docs/           Final report and model validation memo drafts
+docs/final_report.md
+docs/final_report.html
+docs/final_report.pdf
+docs/model_validation_memo.md
+docs/recruiter_readme.md
+docs/resume_bullets.md
+docs/interview_pitch.md
+docs/reproducibility_checklist.md
+data/processed/validation/validation_acceptance_summary.csv
 ```
 
-## Key controls
+## Important limitations
 
-- All features must have a source timestamp no later than the rebalance date.
-- Every performance table must eventually report gross, linear-net, spread-net, impact-net, and capacity-adjusted results.
-- Regime logic is a risk overlay only: exposure scaling, turnover gating, threshold widening, and momentum crash control.
-- Negative results are recruiting artifacts, not failures to hide.
-- If public-only current constituents are used, results are labeled research-platform validation, not institutional survivorship-free performance.
+- The current MVP uses a public, current-large-cap universe and therefore has survivorship and universe-selection limitations.
+- Value and quality signals remain deferred until PIT fundamentals are connected through WRDS/Compustat/CCM or filing-date anchored public data.
+- Transaction costs use proxies rather than actual execution records.
+- Capacity estimates depend on simplified ADV and impact assumptions.
+- Regime overlay is an exposure/risk-control module, not a next-regime alpha prediction model.
+- PBO-style validation warns that in-sample winners may not be reliable out of sample.
 
-## Current status
+## Interview framing
 
-**Phase:** Week 1 — research charter and repository setup.  
-**Modeling status:** blocked until Week 2 data audit gate passes.  
-**Next milestone:** ingest prices, create security master, initialize DuckDB, and run PIT audit samples.
+The right pitch is not “I found a market-beating strategy.”
+
+The right pitch is:
+
+> I built a small institutional-style research stack that shows how a factor idea moves through PIT data controls, signal diagnostics, portfolio construction, costs, capacity, risk attribution, stress testing, conservative regime overlays, and validation. The conclusion is intentionally limited: the platform works, the results are not a live-trading claim, and the next institutional extension is WRDS/CRSP/Compustat replication.

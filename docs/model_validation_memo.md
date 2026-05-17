@@ -2,56 +2,56 @@
 
 ## 1. Model purpose
 
-- Cross-sectional equity ranking.
-- Risk-aware portfolio construction.
-- Research backtesting.
-- Not live trading advice.
+The model supports cross-sectional equity ranking, risk-aware portfolio construction, and research backtesting. It is not live trading advice and is not approved for deployment.
 
 ## 2. Data assumptions
 
-- PIT availability must be checked by source timestamp, filing date, or release date.
-- Public-only MVP may use a survivorship-biased large-cap seed universe.
-- Delisting returns are unavailable in the MVP.
-- Corporate actions rely on adjusted prices from the selected vendor.
-- Fundamentals are disabled until PIT filing-date logic is implemented.
+- Public route uses liquid U.S. large caps and must disclose survivorship risk.
+- Prices and volume are ingested into a DuckDB research database.
+- French factor benchmarks support factor attribution.
+- Macro/regime features are release-date-aware where available and otherwise treated as diagnostics.
+- Value and quality are deferred until PIT fundamentals are connected.
 
 ## 3. Methodology assumptions
 
-- Initial factor scores are linear and equal-weighted.
-- Stationarity is limited and will be tested through subperiod analysis.
-- Covariance estimation is unstable and requires shrinkage/fallback logic later.
-- Transaction costs are approximations and must be sensitivity-tested.
-- Regime overlay is for risk control, not alpha timing.
+- Signals are linear, transparent, and intentionally simple.
+- Covariance estimates are sample/Ledoit-Wolf style approximations.
+- Transaction costs use linear, spread-proxy, and square-root-impact approximations.
+- Regime overlay uses prior risk states for exposure scaling, not alpha prediction.
 
 ## 4. Implementation controls
 
-- Unit tests for PIT alignment, schema initialization, cost model, VaR/ES, and purged CV.
-- Config files lock experiment assumptions.
-- Deterministic seeds where applicable.
-- DuckDB schema for reproducible local storage.
-- Solver diagnostics required once optimizer is implemented.
+- Config-driven experiments.
+- PIT audit tests.
+- Unit tests for data, signals, costs, capacity, optimizer, VaR/ES, regime, validation, and packaging.
+- Solver diagnostics and fallback path for constrained optimization.
+- Generated reports read from artifacts, not from hardcoded headline numbers.
 
 ## 5. Validation results
 
-Pending implementation.
+Overall validation gate passed: `True`.
+Recommended conclusion: `research_supported_with_limitations`.
+Passed dimensions: `7` of `8`.
+
+PBO proxy = 0.5857; pbo dimension failed, so strategy-selection claims are downgraded.
 
 ## 6. Known limitations
 
-- Survivorship risk in public-only universe.
-- Spread proxy error.
-- Unobserved borrow costs for long-short strategies.
-- Execution simplification.
-- Vendor data inconsistency.
+- Public-only current-constituent universe limits institutional inference.
+- No delisting-return adjustment in public MVP route.
+- Spread and impact proxies are approximations.
+- Borrow costs are not modeled for long-short portfolios.
+- Initial-build ADV participation may require staged execution.
+- 99% VaR exceptions and stress scenario calibration require monitoring.
 
 ## 7. Monitoring plan
 
-- IC decay.
-- Turnover spikes.
-- VaR exceptions.
-- Capacity breaches.
-- Regime instability.
-- Exposure drift.
+Monitor IC decay, turnover spikes, capacity breaches, VaR exceptions, solver failures, exposure drift, factor attribution drift, and regime-state instability.
 
 ## 8. Go/no-go decision
 
-Current status: **Research-only scaffold. Not deployable.**
+```text
+research_supported_with_limitations
+```
+
+Do not describe this as a deployable strategy until the WRDS-enhanced route and a more formal validation cycle are complete.
