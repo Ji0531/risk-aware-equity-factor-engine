@@ -1,0 +1,29 @@
+run_id_prefix: raefe
+seed: 42
+rebalance_frequency: monthly
+mark_to_market_frequency: daily
+
+walk_forward:
+  enabled: true
+  first_rebalance_after_days: 300
+  information_set_policy: strict_asof
+  assert_no_future_data: true
+
+portfolio:
+  starting_cash: 10000000
+  benchmark: SPY
+  baseline_strategies:
+    - equal_weight
+    - rank_weight_long_only
+
+outputs:
+  save_weights: true
+  save_trades: true
+  save_risk_snapshots: true
+  save_audit_log: true
+  save_metrics_by_cost_tier: true
+
+acceptance_gate:
+  no_modeling_before_data_audit: true
+  reproducible_run_id: true
+  gross_linear_spread_impact_capacity_outputs: true

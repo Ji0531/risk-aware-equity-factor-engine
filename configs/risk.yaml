@@ -1,0 +1,48 @@
+performance_metrics:
+  - annualized_return
+  - annualized_volatility
+  - sharpe
+  - sortino
+  - calmar
+  - max_drawdown
+  - downside_deviation
+
+portfolio_risk:
+  beta_window_days: 252
+  tracking_error_window_days: 252
+  concentration_metric: herfindahl
+  sector_exposure: true
+  turnover: true
+  cost_drag: true
+
+tail_risk:
+  var_levels: [0.95, 0.99]
+  var_method: historical
+  var_window_days: 252
+  expected_shortfall: true
+  exception_timeline: true
+
+attribution:
+  factor_model: ff5_mom
+  rolling_window_months: 36
+  include_sector_attribution: true
+  include_security_risk_contribution: true
+
+stress_scenarios:
+  equity_crash:
+    market_shock: -0.20
+  momentum_crash:
+    winners_shock: -0.15
+    losers_shock: 0.10
+  liquidity_stress:
+    spread_multiplier: 3.0
+    adv_multiplier: 0.50
+  correlation_breakdown:
+    stress_correlation: 0.85
+
+acceptance_gate:
+  require_drawdown: true
+  require_var_es: true
+  require_factor_exposures: true
+  require_sector_exposures: true
+  require_turnover_and_costs: true

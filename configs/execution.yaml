@@ -1,0 +1,35 @@
+initial_aum: 10000000
+min_trade_bps: 10
+
+cost_tiers:
+  gross:
+    enabled: true
+  linear:
+    enabled: true
+    default_cost_bps: 5
+    stress_cost_bps: [10, 25, 50]
+  spread_proxy:
+    enabled: true
+    default_half_spread_bps: 5
+    liquidity_tiers:
+      high_dollar_volume_bps: 3
+      medium_dollar_volume_bps: 8
+      low_dollar_volume_bps: 15
+  square_root_impact:
+    enabled: true
+    impact_coefficient: 0.10
+    volatility_lookback_days: 21
+    adv_lookback_days: 21
+  borrow_short:
+    enabled: false
+    sensitivity_bps_annual: [50, 100, 300]
+
+capacity:
+  aum_grid: [1000000, 5000000, 10000000, 25000000, 50000000, 100000000, 250000000, 500000000]
+  fee_bps_annual: 0
+  buffer_bps_annual: 25
+  practical_alpha_threshold_bps: 100
+
+acceptance_gate:
+  every_result_table_has_gross_and_net_columns: true
+  failure_case_if_net_collapses: true

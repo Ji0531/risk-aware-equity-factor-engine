@@ -1,0 +1,30 @@
+enabled_after_week: 8
+core_policy: rule_based_risk_overlay
+
+features:
+  realized_vol_21d: true
+  realized_vol_63d: true
+  market_drawdown: true
+  vix_proxy: false
+  credit_spread: false
+  term_spread: false
+  factor_crowding_proxy: false
+
+rule_based:
+  stress_vol_quantile: 0.90
+  stress_drawdown_threshold: -0.10
+  exposure_scale_normal: 1.00
+  exposure_scale_stress: 0.70
+  turnover_gate_stress_multiplier: 0.50
+  rebalance_threshold_stress_multiplier: 2.00
+
+hmm:
+  enabled: false
+  n_states: 2
+  use_as_alpha_model: false
+  required_stability_report: true
+
+acceptance_gate:
+  require_ablation_base_vs_rule_vs_hmm: true
+  require_net_of_cost_downside_improvement_or_failure_memo: true
+  max_turnover_increase_allowed: 0.05

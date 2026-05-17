@@ -1,0 +1,26 @@
+walk_forward: true
+
+purged_cv:
+  enabled_when_forward_labels_overlap: true
+  n_splits: 5
+  embargo_days: 21
+
+subperiods:
+  pre_2008: ["2005-01-01", "2007-12-31"]
+  crisis_2008_2009: ["2008-01-01", "2009-12-31"]
+  post_crisis_2010_2019: ["2010-01-01", "2019-12-31"]
+  covid: ["2020-02-01", "2020-12-31"]
+  post_2022: ["2022-01-01", null]
+
+robustness:
+  rebalance_frequency: [monthly, quarterly, biweekly]
+  transaction_cost_bps: [5, 10, 25, 50]
+  winsorization: [[0.01, 0.99], [0.025, 0.975]]
+  covariance_estimators: [sample, ledoit_wolf]
+  neutralization: [sector_on, sector_off]
+  signal_weights: [equal, leave_one_out]
+
+acceptance_gate:
+  minimum_robustness_dimensions_passed: 2
+  downgrade_if_fail: "research_observation"
+  require_failure_cases: true

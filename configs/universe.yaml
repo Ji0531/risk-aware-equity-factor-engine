@@ -1,0 +1,81 @@
+run_name: mvp_public_large_cap
+route: public_only
+start_date: "2015-01-01"
+end_date: null
+base_currency: USD
+
+price_source_priority:
+  - tiingo
+  - alpha_vantage
+  - yfinance_fallback
+
+benchmark:
+  market_proxy: SPY
+  factor_source: kenneth_french
+
+universe:
+  description: "MVP liquid U.S. large-cap seed list; survivorship limitation must be disclosed."
+  common_stock_only: true
+  min_market_cap: 1000000000
+  min_dollar_volume_63d: 5000000
+  max_names: 100
+  seed_tickers:
+    - AAPL
+    - MSFT
+    - AMZN
+    - NVDA
+    - GOOGL
+    - GOOG
+    - META
+    - BRK-B
+    - JPM
+    - JNJ
+    - V
+    - PG
+    - XOM
+    - UNH
+    - HD
+    - MA
+    - AVGO
+    - COST
+    - MRK
+    - ABBV
+    - PEP
+    - KO
+    - BAC
+    - ADBE
+    - CSCO
+    - CRM
+    - NFLX
+    - AMD
+    - TMO
+    - WMT
+    - MCD
+    - DIS
+    - LIN
+    - ORCL
+    - ACN
+    - NKE
+    - TXN
+    - QCOM
+    - AMGN
+    - PM
+    - IBM
+    - GE
+    - CAT
+    - GS
+    - MS
+    - HON
+    - LOW
+    - UPS
+    - RTX
+    - SPGI
+
+sector_source:
+  primary: manual_static_map_for_mvp
+  institutional_extension: crsp_compustat_or_vendor_sector_history
+
+limitations:
+  survivorship_bias: true
+  delisting_returns_available: false
+  corporate_actions_source: adjusted_prices_from_vendor
