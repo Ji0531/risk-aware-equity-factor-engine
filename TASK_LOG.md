@@ -78,11 +78,54 @@
 | W6-P1-002 | P1 | Add Week 6 tests | `tests/test_week6_optimizer.py` | You | Ready | `pytest -q` passes |
 | W6-P1-003 | P1 | Prepare notebook inspection path | `notebooks/06_optimizer_diagnostics.ipynb` | You | Ready | notebook reads Week 6 optimizer CSVs |
 
-## Week 7 task log
+## Week 7 — Risk, attribution, and stress testing
 
-- Added historical VaR/ES timeline and exception reporting.
-- Added full-sample and rolling FF5+MOM attribution.
-- Added sector exposure and concentration reporting.
-- Added latest security and sector risk contribution diagnostics.
-- Added factor, sector, and correlation-breakdown stress scenarios.
-- Added Week 7 risk acceptance summary and DuckDB risk_snapshot persistence.
+Status: patch ready.
+
+Tasks completed:
+
+- Added drawdown path and drawdown summary utilities.
+- Added prior-window rolling historical VaR/ES and exception timeline utilities.
+- Added full-sample and rolling FF5 + momentum factor attribution.
+- Added sector exposure, concentration, security risk contribution, and sector risk contribution utilities.
+- Added transparent stress-scenario loss estimates.
+- Added Week 7 risk report CLI and risk acceptance summary.
+- Added DuckDB persistence for `week7_%` risk snapshots.
+- Added Week 7 tests.
+
+Local reconstructed-repo validation: targeted Week 7 tests passed; full reconstructed test suite passed with 52 passing tests and 2 skips in the sandbox environment.
+
+
+## Week 8 tasks
+
+- Added rule-based regime features from market volatility, drawdown, optional VIX, credit spread, and term spread.
+- Added state classification: normal, elevated, stress, panic.
+- Added overlay policies: base, volatility-scaled, stress-scaled, stress-scaled-costed, momentum-crash-filter.
+- Added lagged-policy application to prevent same-day look-ahead.
+- Added ablation, acceptance summary, and risk_snapshot persistence.
+
+## Week 8 — Regime overlay
+
+- Added rule-based stress regime detection.
+- Added lagged exposure scaling policy.
+- Added conservative momentum-crash warning.
+- Added base vs rule-overlay ablation metrics.
+- Added regime acceptance summary and documented-failure path.
+
+## Week 8 — Conservative regime overlay
+
+- Added rule-based stress regime features.
+- Added exposure scaling policy.
+- Added turnover gating and rebalance threshold multipliers.
+- Added momentum crash filter.
+- Added base versus overlay ablation outputs.
+- Added acceptance summary that documents both improvements and failed overlay experiments.
+
+
+## Week 8 tasks
+
+- Implemented rule-based regime state timeline.
+- Implemented exposure scaling and momentum-crash filter.
+- Implemented base vs regime-overlay ablation.
+- Implemented acceptance summary and failure memo.
+- Added Week 8 tests and runbook.

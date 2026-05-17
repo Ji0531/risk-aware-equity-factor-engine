@@ -1,22 +1,42 @@
 enabled_after_week: 8
 core_policy: rule_based_risk_overlay
+use_as_alpha_model: false
 
 features:
   realized_vol_21d: true
   realized_vol_63d: true
   market_drawdown: true
-  vix_proxy: false
-  credit_spread: false
-  term_spread: false
+  vix_proxy: true
+  credit_spread: true
+  term_spread: true
   factor_crowding_proxy: false
 
 rule_based:
+  min_history_days: 252
   stress_vol_quantile: 0.90
+  elevated_vol_quantile: 0.75
   stress_drawdown_threshold: -0.10
+  elevated_drawdown_threshold: -0.05
+  stress_vix_quantile: 0.90
+  stress_credit_quantile: 0.90
+  stress_term_spread_threshold: 0.00
   exposure_scale_normal: 1.00
+  exposure_scale_elevated: 0.85
   exposure_scale_stress: 0.70
+  exposure_scale_momentum_crash: 0.50
   turnover_gate_stress_multiplier: 0.50
   rebalance_threshold_stress_multiplier: 2.00
+  momentum_crash_drawdown_threshold: -0.10
+  momentum_crash_rebound_21d_threshold: 0.05
+
+exposure_policy:
+  turnover_gate_normal: 1.00
+  turnover_gate_elevated: 0.75
+  turnover_gate_stress: 0.50
+  rebalance_threshold_normal: 1.00
+  rebalance_threshold_elevated: 1.50
+  rebalance_threshold_stress: 2.00
+  scale_change_cost_bps: 2.0
 
 hmm:
   enabled: false
@@ -24,7 +44,17 @@ hmm:
   use_as_alpha_model: false
   required_stability_report: true
 
+week8:
+  output_dir: data/processed/regime
+  include_artifacts:
+    costs_capacity: data/processed/costs_capacity
+    optimized: data/processed/optimized
+  persist_prefix: week8
+  overlay_variant: rule_based_overlay
+
 acceptance_gate:
   require_ablation_base_vs_rule_vs_hmm: true
   require_net_of_cost_downside_improvement_or_failure_memo: true
   max_turnover_increase_allowed: 0.05
+  allowed_sharpe_decay: 0.10
+  no_aggressive_factor_rotation: true
