@@ -129,3 +129,9 @@ Local reconstructed-repo validation: targeted Week 7 tests passed; full reconstr
 - Implemented base vs regime-overlay ablation.
 - Implemented acceptance summary and failure memo.
 - Added Week 8 tests and runbook.
+
+## Week 9 patch
+
+- Added validation and robustness reporting layer.
+- Added subperiod performance, transaction-cost sensitivity, purged CV diagnostics, block bootstrap intervals, PBO-style proxy, and failure-case memo.
+- Validation conclusion is explicitly downgradeable to research observation if robustness gates fail.

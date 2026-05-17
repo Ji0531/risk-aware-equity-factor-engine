@@ -87,3 +87,7 @@ Rule-based regimes are implemented as a conservative overlay using lagged realiz
 ## Week 8 decision
 
 Regime overlay is implemented as a rule-based risk overlay using prior-only volatility/drawdown and optional release-date-aware macro diagnostics. It is not used for aggressive factor rotation or next-regime alpha prediction. HMM remains disabled in core scope and is documented as a stretch diagnostic.
+
+## Week 9 validation decision
+
+Validation is treated as a research-governance layer, not as a parameter tuning loop. Failed robustness dimensions remain in `validation_failure_cases.md` and must be discussed in the final report.
