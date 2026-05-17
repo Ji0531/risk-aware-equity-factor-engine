@@ -59,9 +59,9 @@ The project is **not** a live-trading claim. It is a research and risk engine th
 if not risk.empty:
     st.subheader("Top risk/performance rows by Sharpe")
     cols = [c for c in ["strategy", "cost_tier", "annualized_return", "annualized_volatility", "sharpe", "max_drawdown", "var_95", "es_95"] if c in risk.columns]
-    st.dataframe(risk.sort_values("sharpe", ascending=False)[cols].head(10), use_container_width=True)
+    st.dataframe(risk.sort_values("sharpe", ascending=False)[cols].head(10), width="stretch")
 
 if not regime.empty:
     st.subheader("Regime overlay ablation preview")
     cols = [c for c in ["strategy", "cost_tier", "annualized_return_delta", "sharpe_delta", "max_drawdown_delta", "es_95_delta", "passed"] if c in regime.columns]
-    st.dataframe(regime[cols].head(10), use_container_width=True)
+    st.dataframe(regime[cols].head(10), width="stretch")

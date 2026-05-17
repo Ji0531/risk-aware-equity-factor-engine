@@ -36,7 +36,7 @@ def show_dataframe(df: pd.DataFrame, n: int = 200) -> None:
     if df.empty:
         st.info("No rows available.")
     else:
-        st.dataframe(df.head(n), use_container_width=True)
+        st.dataframe(df.head(n), width="stretch")
 
 
 def metric_cards(items: list[tuple[str, object, str | None]]) -> None:
