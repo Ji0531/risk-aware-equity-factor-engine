@@ -1,4 +1,4 @@
-method: rank_weight_baseline_first
+method: constrained_mvo
 mvo_enabled_after_week: 6
 
 rank_weight:
@@ -9,13 +9,22 @@ rank_weight:
   sector_neutral_tilt: false
 
 mvo:
-  objective: "0.5*wSigmaw - lambda_alpha*mu_hat_w + kappa*L1_turnover + eta*exposure_penalty"
+  objective: "0.5*risk_aversion*wSigmaw - mu_hat_w + turnover_penalty*L1_turnover + sector/beta soft penalties"
   risk_aversion: 8.0
-  lambda_alpha: 1.0
-  turnover_penalty: 0.10
-  exposure_penalty: 10.0
-  covariance_estimator: ledoit_wolf
-  fallback: rank_weight_constrained_projection
+  alpha_scale_annual: 0.03
+  turnover_penalty: 0.0005
+  sector_penalty: 1.0
+  beta_penalty: 0.0001
+  fallback_enabled: true
+  fallback_min_names: 34
+  solver_sequence: [CLARABEL, OSQP, SCS]
+  force_fallback: false
+
+covariance:
+  estimator: ledoit_wolf
+  lookback_days: 252
+  min_obs: 126
+  ridge: 0.000001
 
 constraints:
   long_only: true
@@ -25,11 +34,28 @@ constraints:
   max_sector_active: 0.05
   beta_target: 1.0
   beta_tolerance: 0.10
+  beta_hard_constraint: false
   max_turnover: 0.35
   adv_participation_cap: 0.05
+
+week6:
+  run_id_prefix: week6
+  starting_value: 10000000
+  linear_cost_bps: 5.0
+  covariance_lookback_days: 252
+  min_covariance_obs: 126
+  strategies:
+    - name: mvo_composite_long_only
+      signal: composite_score
+    - name: mvo_momentum_long_only
+      signal: momentum_z
+    - name: mvo_lowvol_long_only
+      signal: lowvol_z
 
 acceptance_gate:
   min_solver_success_rate: 0.95
   log_constraint_slack: true
   log_solver_status: true
   require_fallback_path: true
+  no_material_weight_breach: true
+  no_unexplained_fallbacks: true

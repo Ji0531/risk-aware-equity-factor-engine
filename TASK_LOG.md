@@ -55,38 +55,25 @@
 | W4-P1-001 | P1 | Create baseline metrics and wealth CSVs | `data/processed/backtests/*.csv` | You | Ready | gross and linear-net metrics saved |
 | W4-P1-002 | P1 | Add Week 4 tests | `tests/test_week4_*.py` | You | Ready | `pytest -q` passes |
 
-## Week 5 — Costs and capacity
+## Week 5 kickoff update
 
-Status: patch ready.
+| ID | Priority | Task | Artifact | Owner | Status | Acceptance gate |
+|---|---:|---|---|---|---|---|
+| W5-P0-001 | P0 | Recompute trade costs from Week 4 executions | `src/execution/cost_capacity_pipeline.py` | You | Ready | linear, spread, impact costs populated |
+| W5-P0-002 | P0 | Create spread-net and impact-net returns | `data/processed/costs/cost_adjusted_metrics.csv` | You | Ready | gross, linear-net, spread-net, impact-net, capacity-adjusted tiers exist |
+| W5-P0-003 | P0 | Compute ADV participation diagnostics | `data/processed/costs/adv_participation.csv` | You | Ready | no undocumented participation breach |
+| W5-P0-004 | P0 | Build AUM capacity curve | `data/processed/costs/capacity_curve.csv` | You | Ready | capacity and break-even/practical AUM summary saved |
+| W5-P1-001 | P1 | Add Week 5 tests | `tests/test_week5_cost_capacity_pipeline.py` | You | Ready | `pytest -q` passes |
+| W5-P1-002 | P1 | Prepare notebook inspection path | `notebooks/05_transaction_costs_capacity.ipynb` | You | Ready | notebook reads cost CSVs |
 
-Tasks completed:
+## Week 6 kickoff update
 
-- Added spread proxy cost model.
-- Added square-root impact proxy.
-- Added ADV participation diagnostics.
-- Added cost-tier daily returns and metrics.
-- Added cost drag by source.
-- Added capacity curve by AUM.
-- Added Week 5 CLI and tests.
-
-Acceptance gate:
-
-- `pytest -q` passes.
-- `baseline_metrics_cost_tiers.csv` has gross, linear_net, spread_net, impact_net, and capacity_adjusted rows for each strategy.
-- `capacity_curve.csv`, `capacity_summary.csv`, `cost_drag_by_source.csv`, `turnover_decomposition.csv`, and `adv_usage.csv` exist.
-
-## Week 5 — Costs and capacity
-
-Status: patch prepared.
-
-Tasks completed in this patch:
-
-- Added liquidity-tier spread proxy.
-- Added square-root impact proxy from rolling ADV and realized volatility.
-- Added ADV participation diagnostics and breach counts.
-- Added cost-tier metrics: gross, linear-net, spread-net, impact-net, capacity-adjusted.
-- Added turnover and cost-drag decomposition.
-- Added AUM capacity curve and capacity summary.
-- Added Week 5 CLI and tests.
-
-Next gate: run Week 5 cost/capacity pipeline on local Week 4 artifacts and inspect whether factor tilts survive spread/impact/capacity assumptions.
+| ID | Priority | Task | Artifact | Owner | Status | Acceptance gate |
+|---|---:|---|---|---|---|---|
+| W6-P0-001 | P0 | Implement constrained MVO objective | `src/portfolio/optimizer_mvo.py` | You | Ready | CVXPY solve returns feasible long-only weights |
+| W6-P0-002 | P0 | Add covariance shrinkage | `src/portfolio/optimizer_mvo.py` | You | Ready | Ledoit-Wolf or documented sample covariance fallback |
+| W6-P0-003 | P0 | Add solver diagnostics and fallback | `optimizer_diagnostics.csv` | You | Ready | status, objective, constraints, fallback flag saved by rebalance |
+| W6-P0-004 | P0 | Backtest optimized strategies | `src/backtest/optimized_engine.py` | You | Ready | optimized daily returns, weights, trades, risk snapshots exist |
+| W6-P1-001 | P1 | Add optimizer acceptance summary | `optimizer_acceptance_summary.csv` | You | Ready | solver success rate >= 95% or documented fallback |
+| W6-P1-002 | P1 | Add Week 6 tests | `tests/test_week6_optimizer.py` | You | Ready | `pytest -q` passes |
+| W6-P1-003 | P1 | Prepare notebook inspection path | `notebooks/06_optimizer_diagnostics.ipynb` | You | Ready | notebook reads Week 6 optimizer CSVs |

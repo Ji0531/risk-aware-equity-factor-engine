@@ -32,19 +32,18 @@ Reason: Week 3 diagnostics show that the naive composite has negative IC in the 
 
 Control: Week 4 outputs are gross and simple linear-net only. Spread, impact, ADV participation, and capacity become first-class outputs in Week 5. Liquidity remains a screen/cost-awareness input, not standalone alpha.
 
-## Week 5 decisions
+## Week 5 costs and capacity decision
 
-- Keep Week 4 baseline results unchanged; do not re-tune signals or weights after seeing cost results.
-- Add cost tiers in this order: gross, linear-net, spread-net, impact-net, capacity-adjusted.
-- Use liquidity-tier half-spread proxies for public MVP because quoted spreads are unavailable.
-- Use shifted rolling ADV and shifted rolling realized volatility for cost estimation to avoid look-ahead leakage.
-- Use square-root impact as an implementability proxy, not as broker-grade transaction cost analysis.
-- Treat ADV cap breaches and net-performance collapse as diagnostic/failure-case evidence.
+Decision: Keep Week 4 baseline portfolios unchanged and run Week 5 as a post-backtest implementability layer that computes spread-net, impact-net, and capacity-adjusted results from the stored trade list.
 
-## Week 5 cost/capacity decisions
+Reason: The correct research discipline is to apply costs to the pre-specified portfolios rather than retuning the signals or weights after observing costs. This isolates whether turnover, spread proxy, square-root impact, and ADV participation make the baseline implementations economically fragile.
 
-- Public MVP uses liquidity-tier spread proxies because quoted bid/ask spreads are not yet ingested.
-- Impact uses a transparent square-root proxy based on rolling ADV dollars and realized volatility.
-- Capacity-adjusted tier reports a larger AUM assumption and annual buffer drag rather than claiming the Week 4 baseline is live-tradable.
-- Week 5 `executions` persistence uses `week5_*` run IDs so Week 4 baseline execution rows are not overwritten.
-- If spread/impact/capacity-adjusted results deteriorate materially, the result will be documented as a failure case rather than tuned away.
+Control: Quote-level spreads are unavailable in the public MVP route, so spread is a documented ADV-tier proxy. Square-root impact is a proxy, not observed slippage. Any strategy that collapses after costs remains in the report as a failure case.
+
+## Week 6 constrained optimizer decision
+
+Decision: Add constrained long-only MVO after the baseline and cost/capacity layers are working. Use the signal score only as a small expected-return proxy, not as a calibrated return forecast. Use Ledoit-Wolf covariance shrinkage, hard long-only and max-weight constraints, a one-way turnover cap after initial investment, sector active constraints, soft beta penalty, and a rank-weight fallback path.
+
+Reason: Week 4/5 established reproducible baseline portfolios and implementation-cost diagnostics. Week 6 should test whether a more institutional optimizer can produce feasible portfolios with logged solver status and constraints, not whether optimization can rescue a weak signal.
+
+Control: Optimized results must be reported as optimizer feasibility evidence until spread/impact/capacity tiers are applied to optimized trades. Any solver failure or fallback is logged in `optimizer_diagnostics.csv` and summarized in `optimizer_acceptance_summary.csv`.
