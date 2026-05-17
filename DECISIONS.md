@@ -31,3 +31,20 @@ Decision: Proceed with equal-weight, rank-weight composite, rank-weight momentum
 Reason: Week 3 diagnostics show that the naive composite has negative IC in the current public large-cap universe, while momentum has a positive but modest IC profile. The correct response is not to invert or tune the composite after observing results; it is to run pre-specified baseline portfolios, preserve negative evidence, and document signal behavior.
 
 Control: Week 4 outputs are gross and simple linear-net only. Spread, impact, ADV participation, and capacity become first-class outputs in Week 5. Liquidity remains a screen/cost-awareness input, not standalone alpha.
+
+## Week 5 decisions
+
+- Keep Week 4 baseline results unchanged; do not re-tune signals or weights after seeing cost results.
+- Add cost tiers in this order: gross, linear-net, spread-net, impact-net, capacity-adjusted.
+- Use liquidity-tier half-spread proxies for public MVP because quoted spreads are unavailable.
+- Use shifted rolling ADV and shifted rolling realized volatility for cost estimation to avoid look-ahead leakage.
+- Use square-root impact as an implementability proxy, not as broker-grade transaction cost analysis.
+- Treat ADV cap breaches and net-performance collapse as diagnostic/failure-case evidence.
+
+## Week 5 cost/capacity decisions
+
+- Public MVP uses liquidity-tier spread proxies because quoted bid/ask spreads are not yet ingested.
+- Impact uses a transparent square-root proxy based on rolling ADV dollars and realized volatility.
+- Capacity-adjusted tier reports a larger AUM assumption and annual buffer drag rather than claiming the Week 4 baseline is live-tradable.
+- Week 5 `executions` persistence uses `week5_*` run IDs so Week 4 baseline execution rows are not overwritten.
+- If spread/impact/capacity-adjusted results deteriorate materially, the result will be documented as a failure case rather than tuned away.

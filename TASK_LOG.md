@@ -54,3 +54,39 @@
 | W4-P0-004 | P0 | Persist weights/trades/risk snapshots | DuckDB tables | You | Ready | `portfolio_weights`, `executions`, `risk_snapshot` populated |
 | W4-P1-001 | P1 | Create baseline metrics and wealth CSVs | `data/processed/backtests/*.csv` | You | Ready | gross and linear-net metrics saved |
 | W4-P1-002 | P1 | Add Week 4 tests | `tests/test_week4_*.py` | You | Ready | `pytest -q` passes |
+
+## Week 5 — Costs and capacity
+
+Status: patch ready.
+
+Tasks completed:
+
+- Added spread proxy cost model.
+- Added square-root impact proxy.
+- Added ADV participation diagnostics.
+- Added cost-tier daily returns and metrics.
+- Added cost drag by source.
+- Added capacity curve by AUM.
+- Added Week 5 CLI and tests.
+
+Acceptance gate:
+
+- `pytest -q` passes.
+- `baseline_metrics_cost_tiers.csv` has gross, linear_net, spread_net, impact_net, and capacity_adjusted rows for each strategy.
+- `capacity_curve.csv`, `capacity_summary.csv`, `cost_drag_by_source.csv`, `turnover_decomposition.csv`, and `adv_usage.csv` exist.
+
+## Week 5 — Costs and capacity
+
+Status: patch prepared.
+
+Tasks completed in this patch:
+
+- Added liquidity-tier spread proxy.
+- Added square-root impact proxy from rolling ADV and realized volatility.
+- Added ADV participation diagnostics and breach counts.
+- Added cost-tier metrics: gross, linear-net, spread-net, impact-net, capacity-adjusted.
+- Added turnover and cost-drag decomposition.
+- Added AUM capacity curve and capacity summary.
+- Added Week 5 CLI and tests.
+
+Next gate: run Week 5 cost/capacity pipeline on local Week 4 artifacts and inspect whether factor tilts survive spread/impact/capacity assumptions.

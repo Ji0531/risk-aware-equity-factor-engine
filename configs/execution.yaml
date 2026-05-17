@@ -12,24 +12,35 @@ cost_tiers:
     enabled: true
     default_half_spread_bps: 5
     liquidity_tiers:
-      high_dollar_volume_bps: 3
-      medium_dollar_volume_bps: 8
+      high_dollar_volume_threshold: 1000000000
+      medium_dollar_volume_threshold: 100000000
+      high_dollar_volume_bps: 1
+      medium_dollar_volume_bps: 5
       low_dollar_volume_bps: 15
   square_root_impact:
     enabled: true
     impact_coefficient: 0.10
     volatility_lookback_days: 21
     adv_lookback_days: 21
+    default_daily_volatility: 0.02
+    volatility_floor: 0.0025
   borrow_short:
     enabled: false
     sensitivity_bps_annual: [50, 100, 300]
 
 capacity:
-  aum_grid: [1000000, 5000000, 10000000, 25000000, 50000000, 100000000, 250000000, 500000000]
+  reference_aum: 10000000
+  capacity_adjusted_aum: 100000000
+  aum_grid: [1000000, 5000000, 10000000, 25000000, 50000000, 100000000, 250000000, 500000000, 1000000000]
   fee_bps_annual: 0
   buffer_bps_annual: 25
   practical_alpha_threshold_bps: 100
 
+limits:
+  adv_participation_cap: 0.05
+  stress_adv_participation_cap: 0.10
+
 acceptance_gate:
-  every_result_table_has_gross_and_net_columns: true
+  every_result_table_has_gross_linear_spread_impact_capacity: true
+  no_silent_adv_cap_breaches: true
   failure_case_if_net_collapses: true
