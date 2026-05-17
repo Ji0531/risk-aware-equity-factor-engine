@@ -2,7 +2,7 @@
 
 ## Risk-Aware Equity Factor Portfolio Engine
 
-**Positioning:** This is not a market-beating claim. It is a reproducible research and risk engine that tests factor ideas through point-in-time controls, transaction costs, capacity, constrained optimization, VaR/ES, stress testing, conservative regime overlays, and validation diagnostics.
+**Positioning:** This is not a market-beating claim and not a live-trading claim. It is a reproducible research and risk engine that tests factor ideas through point-in-time controls, transaction costs, capacity, constrained optimization, VaR/ES, stress testing, conservative regime overlays, and validation diagnostics.
 
 ## What is included
 
@@ -27,6 +27,7 @@ Seven of eight validation dimensions passed. The PBO-style proxy failed, so stra
 
 ## Known limitations
 
+- This release is not live trading advice and should not be described as a deployable strategy.
 - Public MVP route uses a current large-cap universe and must disclose survivorship limitations.
 - WRDS CRSP/Compustat/CCM access is confirmed but the WRDS-enhanced route is a next extension.
 - Value and quality are deferred until PIT fundamentals are connected.

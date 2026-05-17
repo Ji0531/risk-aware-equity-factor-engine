@@ -449,8 +449,14 @@ def render_markdown_to_pdf(markdown_text: str, output_pdf: Path) -> bool:
 
     This intentionally avoids extra dependencies. The generated PDF is a readable fallback;
     users may also print `final_report.html` to PDF for a more polished layout.
+
+    Matplotlib PDFs can embed current timestamps by default, which makes
+    `docs/final_report.pdf` appear modified after every packaging run. Stable
+    metadata keeps the release artifact reproducible enough for Git status checks.
     """
     try:
+        from datetime import datetime, timezone
+
         from matplotlib.backends.backend_pdf import PdfPages
         import matplotlib.pyplot as plt
     except Exception:
@@ -464,7 +470,16 @@ def render_markdown_to_pdf(markdown_text: str, output_pdf: Path) -> bool:
         else:
             wrapped_lines.extend(textwrap.wrap(raw, width=92, replace_whitespace=False) or [""])
     lines_per_page = 46
-    with PdfPages(output_pdf) as pdf:
+    stable_metadata = {
+        "Title": "Risk-Aware Equity Factor Portfolio Engine",
+        "Author": "risk-aware-equity-factor-engine",
+        "Subject": "Generated research report",
+        "Creator": "src.reporting.report_builder",
+        "Producer": "matplotlib",
+        "CreationDate": datetime(2000, 1, 1, tzinfo=timezone.utc),
+        "ModDate": datetime(2000, 1, 1, tzinfo=timezone.utc),
+    }
+    with PdfPages(output_pdf, metadata=stable_metadata) as pdf:
         for start in range(0, len(wrapped_lines), lines_per_page):
             fig = plt.figure(figsize=(8.5, 11))
             fig.text(
