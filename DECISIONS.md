@@ -7,3 +7,19 @@
 | 2026-05-17 | Defer value and quality until PIT fundamentals are available | Avoid faking unavailable fundamentals | MVP begins with price/volume signals only |
 | 2026-05-17 | Treat regime as risk overlay, not alpha | Reduces overfitting risk | Regime module comes after baseline, costs, and risk |
 | 2026-05-17 | Build costs/capacity before optimizer | Prevents gross-only backtest story | Every result table must eventually include cost tiers |
+
+## Week 2 data route decision
+
+Decision: Use Tiingo as the primary MVP price vendor, Alpha Vantage as fallback, Kenneth French factors for attribution benchmarks, and FRED for conservative regime diagnostics.
+
+Reason: User confirmed all public API keys are available. WRDS access will be requested but is not yet approved.
+
+Control: Public-only results must disclose survivorship and vendor limitations. FRED data is not treated as vintage-clean until ALFRED/vintage-aware extraction is implemented.
+
+## Week 3 signal engine decision
+
+Decision: Proceed to Week 3 with price/volume signals only: 12-1 momentum, low-volatility, and liquidity penalty/screen. Keep value and quality disabled until WRDS/Compustat/CCM fundamentals are ingested with filing-date or conservative reporting-lag controls.
+
+Reason: WRDS entitlement is now confirmed, but MVP-first execution still requires a stable signal/backtest pipeline before adding more complex institutional data joins.
+
+Control: Do not interpret public-only current-constituent signals as survivorship-free strategy evidence. IC and quintile spread outputs are diagnostics, not tuned alpha claims.

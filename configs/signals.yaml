@@ -9,6 +9,7 @@ preprocessing:
     sector: true
     size: false
   minimum_names_per_sector: 5
+  minimum_non_missing_components: 2
   missing_policy: drop_signal_component_not_security
 
 components:
@@ -34,14 +35,25 @@ components:
     weight: 0.20
   value:
     enabled: false
-    deferred_reason: "Requires PIT fundamentals by filing_date or conservative reporting lag."
+    deferred_reason: "Requires PIT fundamentals by filing_date or conservative reporting lag. WRDS access is available; institutional extension will use Compustat/CCM."
     metrics: [book_to_market, earnings_yield]
     weight_when_enabled: 0.25
   quality:
     enabled: false
-    deferred_reason: "Requires PIT fundamentals by filing_date or conservative reporting lag."
+    deferred_reason: "Requires PIT fundamentals by filing_date or conservative reporting lag. WRDS access is available; institutional extension will use Compustat/CCM."
     metrics: [gross_profitability, accruals, leverage]
     weight_when_enabled: 0.25
+
+composite:
+  initial_method: weighted_average_of_available_components
+  optimize_weights: false
+  rationale: "Equal/declared weights first; no IC-optimized weights until the baseline is stable."
+
+diagnostics:
+  ic_methods: [pearson, spearman]
+  quintiles: 5
+  min_names_for_spread: 20
+  output_dir: data/processed/signals
 
 acceptance_gate:
   require_missingness_table: true

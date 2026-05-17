@@ -8,7 +8,7 @@ authors = [{name = "Your Name"}]
 dependencies = [
     "duckdb>=0.10.0",
     "pandas>=2.2.0",
-    "numpy>=1.26.0",
+    "numpy>=1.26.0,<2.0.0",
     "scipy>=1.12.0",
     "statsmodels>=0.14.0",
     "scikit-learn>=1.4.0",
@@ -19,6 +19,7 @@ dependencies = [
     "streamlit>=1.32.0",
     "pytest>=8.0.0",
     "python-dotenv>=1.0.0",
+    "requests>=2.32.0",
     "yfinance>=0.2.36",
     "pandas-datareader>=0.10.0"
 ]

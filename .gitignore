@@ -1,15 +1,24 @@
-.venv/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
-.DS_Store
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
 .env
+
+# Data artifacts
 *.duckdb
 *.duckdb.wal
-data/raw/*
-data/interim/*
-data/processed/*
+data/raw/**
+data/interim/**
+data/processed/**
 !data/raw/.gitkeep
 !data/interim/.gitkeep
 !data/processed/.gitkeep
 !data/external/.gitkeep
+
+# OS/editor
+.DS_Store
+.ipynb_checkpoints/
