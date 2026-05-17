@@ -43,3 +43,14 @@
 - WRDS access probe passed for CRSP, Compustat, CCM, and WRDS Cloud/SSH.
 - MVP signal engine still uses public price/volume data to preserve the MVP-first build order.
 - Institutional extension can now add CRSP survivorship-aware prices and Compustat/CCM filing-date fundamentals after the baseline signal/backtest workflow is stable.
+
+## Week 4 kickoff update
+
+| ID | Priority | Task | Artifact | Owner | Status | Acceptance gate |
+|---|---:|---|---|---|---|---|
+| W4-P0-001 | P0 | Build equal-weight benchmark | `src/portfolio/baseline.py` | You | Ready | weights sum to 1 by rebalance date |
+| W4-P0-002 | P0 | Build rank-weight long-only portfolios | `src/portfolio/baseline.py` | You | Ready | cap and fully-invested checks pass |
+| W4-P0-003 | P0 | Mark portfolios to market daily | `src/backtest/engine.py` | You | Ready | daily gross PnL exists |
+| W4-P0-004 | P0 | Persist weights/trades/risk snapshots | DuckDB tables | You | Ready | `portfolio_weights`, `executions`, `risk_snapshot` populated |
+| W4-P1-001 | P1 | Create baseline metrics and wealth CSVs | `data/processed/backtests/*.csv` | You | Ready | gross and linear-net metrics saved |
+| W4-P1-002 | P1 | Add Week 4 tests | `tests/test_week4_*.py` | You | Ready | `pytest -q` passes |

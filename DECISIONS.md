@@ -23,3 +23,11 @@ Decision: Proceed to Week 3 with price/volume signals only: 12-1 momentum, low-v
 Reason: WRDS entitlement is now confirmed, but MVP-first execution still requires a stable signal/backtest pipeline before adding more complex institutional data joins.
 
 Control: Do not interpret public-only current-constituent signals as survivorship-free strategy evidence. IC and quintile spread outputs are diagnostics, not tuned alpha claims.
+
+## Week 4 baseline portfolio decision
+
+Decision: Proceed with equal-weight, rank-weight composite, rank-weight momentum, and rank-weight low-volatility long-only baselines before MVO/CVaR.
+
+Reason: Week 3 diagnostics show that the naive composite has negative IC in the current public large-cap universe, while momentum has a positive but modest IC profile. The correct response is not to invert or tune the composite after observing results; it is to run pre-specified baseline portfolios, preserve negative evidence, and document signal behavior.
+
+Control: Week 4 outputs are gross and simple linear-net only. Spread, impact, ADV participation, and capacity become first-class outputs in Week 5. Liquidity remains a screen/cost-awareness input, not standalone alpha.

@@ -1,4 +1,4 @@
-run_id_prefix: raefe
+run_id_prefix: week4
 seed: 42
 rebalance_frequency: monthly
 mark_to_market_frequency: daily
@@ -11,10 +11,34 @@ walk_forward:
 
 portfolio:
   starting_cash: 10000000
-  benchmark: SPY
+  benchmark: equal_weight_universe
   baseline_strategies:
-    - equal_weight
-    - rank_weight_long_only
+    - name: equal_weight
+      type: equal_weight
+      max_weight: 0.03
+    - name: rank_composite_long_only
+      type: rank_weight_long_only
+      signal: composite_score
+      max_weight: 0.03
+      bottom_quantile_zero_weight: true
+      bottom_quantile: 0.30
+    - name: rank_momentum_long_only
+      type: rank_weight_long_only
+      signal: momentum_z
+      max_weight: 0.03
+      bottom_quantile_zero_weight: true
+      bottom_quantile: 0.30
+    - name: rank_lowvol_long_only
+      type: rank_weight_long_only
+      signal: lowvol_z
+      max_weight: 0.03
+      bottom_quantile_zero_weight: true
+      bottom_quantile: 0.30
+
+execution:
+  linear_cost_bps: 5.0
+  spread_model_enabled_after_week: 5
+  impact_model_enabled_after_week: 5
 
 outputs:
   save_weights: true
@@ -26,4 +50,5 @@ outputs:
 acceptance_gate:
   no_modeling_before_data_audit: true
   reproducible_run_id: true
-  gross_linear_spread_impact_capacity_outputs: true
+  gross_and_linear_net_outputs: true
+  spread_impact_capacity_due_week: 5
