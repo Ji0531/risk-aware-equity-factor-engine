@@ -77,3 +77,12 @@
 | W6-P1-001 | P1 | Add optimizer acceptance summary | `optimizer_acceptance_summary.csv` | You | Ready | solver success rate >= 95% or documented fallback |
 | W6-P1-002 | P1 | Add Week 6 tests | `tests/test_week6_optimizer.py` | You | Ready | `pytest -q` passes |
 | W6-P1-003 | P1 | Prepare notebook inspection path | `notebooks/06_optimizer_diagnostics.ipynb` | You | Ready | notebook reads Week 6 optimizer CSVs |
+
+## Week 7 task log
+
+- Added historical VaR/ES timeline and exception reporting.
+- Added full-sample and rolling FF5+MOM attribution.
+- Added sector exposure and concentration reporting.
+- Added latest security and sector risk contribution diagnostics.
+- Added factor, sector, and correlation-breakdown stress scenarios.
+- Added Week 7 risk acceptance summary and DuckDB risk_snapshot persistence.

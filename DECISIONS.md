@@ -47,3 +47,7 @@ Decision: Add constrained long-only MVO after the baseline and cost/capacity lay
 Reason: Week 4/5 established reproducible baseline portfolios and implementation-cost diagnostics. Week 6 should test whether a more institutional optimizer can produce feasible portfolios with logged solver status and constraints, not whether optimization can rescue a weak signal.
 
 Control: Optimized results must be reported as optimizer feasibility evidence until spread/impact/capacity tiers are applied to optimized trades. Any solver failure or fallback is logged in `optimizer_diagnostics.csv` and summarized in `optimizer_acceptance_summary.csv`.
+
+## Week 7 decision — risk reporting before regime overlay
+
+Week 6 optimizer passed the feasibility gate, so the next required module is risk and attribution.  Week 7 treats VaR/ES, FF5+MOM factor attribution, sector exposure, concentration, and stress losses as reporting controls rather than alpha-tuning tools.  Regime overlay remains deferred until these risk diagnostics exist for every strategy/cost tier.
