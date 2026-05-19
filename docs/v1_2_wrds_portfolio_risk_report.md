@@ -8,7 +8,7 @@ Recommended conclusion: `wrds_portfolio_risk_supported_with_limitations`.
 
 This is not a market-beating claim and not a live-trading claim. It is an institutional research-platform extension that evaluates aggregate portfolio/risk behavior using PIT WRDS signals.
 
-Licensed WRDS raw rows are not printed, committed, or attached to the release. This report uses only aggregate derived diagnostics.
+Licensed WRDS raw rows are not printed, committed, or attached to the release. Raw WRDS rows are not included in the repository or release assets. This report uses only aggregate derived diagnostics.
 
 ## v1.2.0 release acceptance
 
@@ -19,9 +19,9 @@ Licensed WRDS raw rows are not printed, committed, or attached to the release. T
 | public_vs_wrds_portfolio_comparison_generated | True | comparison_rows=2 |
 | tail_risk_metrics_present | True | requires var_95 and es_95 columns in wrds_portfolio_metrics.csv |
 | no_live_trading_claim | True | report must explicitly reject live-trading claims |
-| no_wrds_raw_rows_in_release | False | release docs must say raw WRDS rows are not included |
+| no_wrds_raw_rows_in_release | True | release docs must say raw WRDS rows are not included |
 
-Overall v1.2 gate: `False`.
+Overall v1.2 gate: `True`.
 
 ## WRDS portfolio metrics
 

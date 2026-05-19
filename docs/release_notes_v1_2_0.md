@@ -17,9 +17,9 @@ Recommended conclusion: `wrds_portfolio_risk_supported_with_limitations`.
 | public_vs_wrds_portfolio_comparison_generated | True | comparison_rows=2 |
 | tail_risk_metrics_present | True | requires var_95 and es_95 columns in wrds_portfolio_metrics.csv |
 | no_live_trading_claim | True | report must explicitly reject live-trading claims |
-| no_wrds_raw_rows_in_release | False | release docs must say raw WRDS rows are not included |
+| no_wrds_raw_rows_in_release | True | release docs must say raw WRDS rows are not included |
 
-Overall v1.2.0 gate passed: `False`.
+Overall v1.2.0 gate passed: `True`.
 
 ## Assets to attach
 
@@ -30,6 +30,7 @@ Overall v1.2.0 gate passed: `False`.
 
 ## Limitations
 
-- Licensed WRDS raw rows are not included in the repository or release assets.
+- Raw WRDS rows are not included in the repository or release assets.
+- Licensed WRDS raw rows are not printed, committed, or attached to the release.
 - Results are research diagnostics, not investment advice.
 - Any apparent WRDS improvement over the public MVP must be interpreted as evidence of stronger data lineage and broader universe coverage, not proof of deployable alpha.
