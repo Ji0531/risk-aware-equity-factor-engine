@@ -1,0 +1,20 @@
+paths:
+  public_signal_dir: data/processed/signals
+  wrds_signal_dir: data/processed/signals_wrds_full
+  comparison_dir: data/processed/wrds_comparison
+  output_dir: docs
+  database_path: data/processed/research.duckdb
+
+reporting:
+  project_title: Risk-Aware Equity Factor Portfolio Engine
+  release_version: v1.1.0
+  conclusion: institutional_extension_supported_with_limitations
+  max_ic_rows: 40
+  include_duckdb_counts: true
+
+acceptance:
+  require_comparison_acceptance_all_passed: true
+  require_wrds_value_coverage_positive: true
+  require_wrds_quality_coverage_positive: true
+  require_pit_audit_no_failures: true
+  require_no_live_trading_claim: true

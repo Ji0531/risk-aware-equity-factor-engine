@@ -1,0 +1,6 @@
+gate,passed,detail
+comparison_acceptance_all_passed,True,rows=6
+wrds_value_coverage_positive,True,mean_value_coverage=0.8872
+wrds_quality_coverage_positive,True,mean_quality_coverage=0.9371
+wrds_pit_audit_no_failures,True,failed_rows=0
+no_live_trading_claim,True,report states this is not live-trading advice or a market-beating claim
