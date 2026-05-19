@@ -1,0 +1,7 @@
+gate,passed,detail
+portfolio_acceptance_all_passed,True,rows=8
+portfolio_metrics_generated,True,metric_rows=30
+public_vs_wrds_portfolio_comparison_generated,True,comparison_rows=2
+tail_risk_metrics_present,True,requires var_95 and es_95 columns in wrds_portfolio_metrics.csv
+no_live_trading_claim,True,report must explicitly reject live-trading claims
+no_wrds_raw_rows_in_release,False,release docs must say raw WRDS rows are not included
