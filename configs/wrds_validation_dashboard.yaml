@@ -1,0 +1,31 @@
+paths:
+  wrds_portfolio_risk_dir: data/processed/wrds_portfolio_risk
+  wrds_signal_dir: data/processed/signals_wrds_full
+  wrds_comparison_dir: data/processed/wrds_comparison
+  docs_dir: docs
+  output_dir: data/processed/wrds_validation_dashboard
+  dashboard_page: dashboard/pages/08_WRDS_Institutional.py
+
+inputs:
+  wrds_signal_ic: signal_ic_summary.csv
+  wrds_signal_coverage: wrds_value_quality_coverage.csv
+  public_vs_wrds_signal_panel: public_vs_wrds_panel_summary.csv
+  public_vs_wrds_signal_ic: public_vs_wrds_ic_comparison.csv
+  wrds_portfolio_metrics: wrds_portfolio_metrics.csv
+  wrds_portfolio_acceptance: wrds_portfolio_acceptance_summary.csv
+  public_vs_wrds_portfolio: public_vs_wrds_portfolio_comparison.csv
+  v1_2_release_acceptance: v1_2_release_acceptance_summary.csv
+
+outputs:
+  validation_dashboard_summary: wrds_validation_dashboard_summary.csv
+  dashboard_cards: wrds_dashboard_cards.csv
+  report: v1_3_wrds_validation_dashboard_report.md
+  release_notes: release_notes_v1_3_0.md
+  release_acceptance: v1_3_release_acceptance_summary.csv
+  release_checklist: v1_3_release_checklist.md
+
+acceptance:
+  min_signal_rows: 1000
+  min_wrds_securities: 100
+  min_value_coverage: 0.05
+  min_quality_coverage: 0.05
