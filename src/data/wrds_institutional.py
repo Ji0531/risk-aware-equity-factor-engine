@@ -88,6 +88,84 @@ def _sql_list(values: tuple[int, ...] | tuple[str, ...]) -> str:
     return ", ".join(str(v) for v in values)
 
 
+def _split_wrds_table(table: str) -> tuple[str, str]:
+    """Split a WRDS table reference such as ``comp.fundq``."""
+
+    parts = str(table).split(".")
+    if len(parts) != 2 or not all(parts):
+        raise ValueError(f"Expected WRDS table in schema.table form, got {table!r}")
+    return parts[0].lower(), parts[1].lower()
+
+
+def get_wrds_table_columns(conn: Any, table: str) -> set[str]:
+    """Return lowercase column names for a WRDS/Postgres table.
+
+    This is a metadata-only query. It avoids hard-coding Compustat mnemonics
+    that differ across subscriptions, vintages, and table variants.
+    """
+
+    schema, table_name = _split_wrds_table(table)
+    sql = f"""
+        SELECT lower(column_name) AS column_name
+        FROM information_schema.columns
+        WHERE table_schema = '{schema}'
+          AND table_name = '{table_name}'
+        ORDER BY ordinal_position
+    """
+    frame = raw_sql_no_print(conn, textwrap.dedent(sql).strip())
+    if frame.empty or "column_name" not in frame.columns:
+        return set()
+    return set(frame["column_name"].dropna().astype(str).str.lower())
+
+
+def _has_col(available_columns: set[str] | None, column: str) -> bool:
+    if available_columns is None:
+        return True
+    return column.lower() in available_columns
+
+
+def _select_col(
+    column: str,
+    alias: str,
+    available_columns: set[str] | None,
+    fallback_sql: str = "CAST(NULL AS DOUBLE PRECISION)",
+) -> str:
+    """Build a safe SELECT expression for optional Compustat columns."""
+
+    if _has_col(available_columns, column):
+        return f"{column} AS {alias}"
+    return f"{fallback_sql} AS {alias}"
+
+
+def _gross_profit_expr(prefix: str, available_columns: set[str] | None) -> str:
+    """Build gross-profit expression.
+
+    Some WRDS Compustat North America quarterly subscriptions do not expose
+    ``gpq`` in ``comp.fundq``. When available, use it directly. Otherwise use
+    the transparent accounting approximation sales minus cost of goods sold.
+    If both are unavailable, keep the column but set it to NULL so the PIT
+    fundamentals table remains schema-compatible and quality can be deferred.
+    """
+
+    if prefix == "q":
+        gp, sale, cogs = "gpq", "saleq", "cogsq"
+    else:
+        gp, sale, cogs = "gp", "sale", "cogs"
+
+    if available_columns is None:
+        # Dry-run template: avoid gpq because it is absent in the user's WRDS fundq.
+        return f"({sale} - {cogs}) AS gross_profit"
+    if gp in available_columns:
+        return f"{gp} AS gross_profit"
+    if sale in available_columns and cogs in available_columns:
+        return f"({sale} - {cogs}) AS gross_profit"
+    return "CAST(NULL AS DOUBLE PRECISION) AS gross_profit"
+
+
+def _select_items(items: list[str]) -> str:
+    return ",\n            ".join(items)
+
+
 def build_crsp_daily_sql(cfg: WRDSInstitutionalConfig, limit_permnos: int | None = None) -> str:
     """Build CRSP daily stock SQL with names and delisting returns."""
 
@@ -127,7 +205,7 @@ def build_crsp_daily_sql(cfg: WRDSInstitutionalConfig, limit_permnos: int | None
         FROM {cfg.crsp_daily_table} AS dsf
         JOIN {cfg.crsp_names_table} AS names
           ON dsf.permno = names.permno
-         AND dsf.date BETWEEN names.namedt AND COALESCE(names.nameendt, DATE '9999-12-31')
+         AND dsf.date BETWEEN names.namedt AND COALESCE(names.nameenddt, DATE '9999-12-31')
         LEFT JOIN {cfg.crsp_delist_table} AS dl
           ON dsf.permno = dl.permno
          AND dsf.date = dl.dlstdt
@@ -175,11 +253,15 @@ def build_ccm_link_sql(cfg: WRDSInstitutionalConfig, limit_permnos: int | None =
     ).strip()
 
 
-def build_compustat_annual_sql(cfg: WRDSInstitutionalConfig, limit_gvkeys: list[str] | None = None) -> str:
+def build_compustat_annual_sql(
+    cfg: WRDSInstitutionalConfig,
+    limit_gvkeys: list[str] | None = None,
+    available_columns: set[str] | None = None,
+) -> str:
     """Build Compustat annual fundamentals SQL.
 
-    `rdq` is used when available; otherwise a conservative lag from datadate is
-    used later during normalization.
+    The annual table usually exposes `gp`, but the query is schema-aware so it
+    can fall back to `sale - cogs` or NULL if a field is unavailable.
     """
 
     gvkey_filter = ""
@@ -187,30 +269,34 @@ def build_compustat_annual_sql(cfg: WRDSInstitutionalConfig, limit_gvkeys: list[
         quoted = ", ".join(f"'{g}'" for g in sorted(set(str(x) for x in limit_gvkeys)))
         gvkey_filter = f"AND gvkey IN ({quoted})"
 
+    select_items = [
+        "gvkey",
+        "datadate AS fiscal_period_end",
+        _select_col("fyear", "fyear", available_columns, "CAST(NULL AS INTEGER)"),
+        _select_col("fyr", "fyr", available_columns, "CAST(NULL AS INTEGER)"),
+        "CAST(NULL AS DATE) AS rdq",
+        _select_col("at", "total_assets", available_columns),
+        _select_col("lt", "total_liab", available_columns),
+        _select_col("sale", "revenue", available_columns),
+        _gross_profit_expr("a", available_columns),
+        _select_col("oibdp", "operating_income", available_columns),
+        _select_col("ni", "net_income", available_columns),
+        _select_col("capx", "capex", available_columns),
+        _select_col("oancf", "cfo", available_columns),
+        _select_col("ceq", "common_equity", available_columns),
+        _select_col("seq", "shareholders_equity", available_columns),
+        _select_col("txditc", "deferred_taxes", available_columns),
+        _select_col("pstkrv", "preferred_stock_redemption", available_columns),
+        _select_col("pstkl", "preferred_stock_liquidating", available_columns),
+        _select_col("pstk", "preferred_stock", available_columns),
+        _select_col("xrd", "r_and_d", available_columns),
+        _select_col("xsga", "sga", available_columns),
+    ]
+
     return textwrap.dedent(
         f"""
         SELECT
-            gvkey,
-            datadate AS fiscal_period_end,
-            fyear,
-            fyr,
-            rdq,
-            at AS total_assets,
-            lt AS total_liab,
-            sale AS revenue,
-            gp AS gross_profit,
-            oibdp AS operating_income,
-            ni AS net_income,
-            capx AS capex,
-            oancf AS cfo,
-            ceq AS common_equity,
-            seq AS shareholders_equity,
-            txditc AS deferred_taxes,
-            pstkrv AS preferred_stock_redemption,
-            pstkl AS preferred_stock_liquidating,
-            pstk AS preferred_stock,
-            xrd AS r_and_d,
-            xsga AS sga
+            {_select_items(select_items)}
         FROM {cfg.compustat_annual_table}
         WHERE datadate BETWEEN DATE '{cfg.start_date}' AND DATE '{cfg.end_date}'
           AND indfmt = 'INDL'
@@ -223,37 +309,51 @@ def build_compustat_annual_sql(cfg: WRDSInstitutionalConfig, limit_gvkeys: list[
     ).strip()
 
 
-def build_compustat_quarterly_sql(cfg: WRDSInstitutionalConfig, limit_gvkeys: list[str] | None = None) -> str:
-    """Build Compustat quarterly fundamentals SQL."""
+def build_compustat_quarterly_sql(
+    cfg: WRDSInstitutionalConfig,
+    limit_gvkeys: list[str] | None = None,
+    available_columns: set[str] | None = None,
+) -> str:
+    """Build Compustat quarterly fundamentals SQL.
+
+    This query is schema-aware. In the user's WRDS subscription, `comp.fundq`
+    does not expose `gpq`, so gross profit falls back to `saleq - cogsq` when
+    `cogsq` is present. Optional fields that are absent are selected as NULL.
+    """
 
     gvkey_filter = ""
     if limit_gvkeys:
         quoted = ", ".join(f"'{g}'" for g in sorted(set(str(x) for x in limit_gvkeys)))
         gvkey_filter = f"AND gvkey IN ({quoted})"
+
+    select_items = [
+        "gvkey",
+        "datadate AS fiscal_period_end",
+        _select_col("fyearq", "fyearq", available_columns, "CAST(NULL AS INTEGER)"),
+        _select_col("fqtr", "fqtr", available_columns, "CAST(NULL AS INTEGER)"),
+        _select_col("rdq", "rdq", available_columns, "CAST(NULL AS DATE)"),
+        _select_col("atq", "total_assets", available_columns),
+        _select_col("ltq", "total_liab", available_columns),
+        _select_col("saleq", "revenue", available_columns),
+        _gross_profit_expr("q", available_columns),
+        _select_col("oibdpq", "operating_income", available_columns),
+        _select_col("niq", "net_income", available_columns),
+        _select_col("capxy", "capex", available_columns),
+        _select_col("oancfy", "cfo", available_columns),
+        _select_col("ceqq", "common_equity", available_columns),
+        _select_col("seqq", "shareholders_equity", available_columns),
+        _select_col("txditcq", "deferred_taxes", available_columns),
+        _select_col("pstkrq", "preferred_stock_redemption", available_columns),
+        _select_col("pstklq", "preferred_stock_liquidating", available_columns),
+        _select_col("pstkq", "preferred_stock", available_columns),
+        _select_col("xrdq", "r_and_d", available_columns),
+        _select_col("xsgaq", "sga", available_columns),
+    ]
+
     return textwrap.dedent(
         f"""
         SELECT
-            gvkey,
-            datadate AS fiscal_period_end,
-            fyearq,
-            fqtr,
-            rdq,
-            atq AS total_assets,
-            ltq AS total_liab,
-            saleq AS revenue,
-            gpq AS gross_profit,
-            oibdpq AS operating_income,
-            niq AS net_income,
-            capxy AS capex,
-            oancfy AS cfo,
-            ceqq AS common_equity,
-            seqq AS shareholders_equity,
-            txditcq AS deferred_taxes,
-            pstkrq AS preferred_stock_redemption,
-            pstklq AS preferred_stock_liquidating,
-            pstkq AS preferred_stock,
-            xrdq AS r_and_d,
-            xsgaq AS sga
+            {_select_items(select_items)}
         FROM {cfg.compustat_quarterly_table}
         WHERE datadate BETWEEN DATE '{cfg.start_date}' AND DATE '{cfg.end_date}'
           AND indfmt = 'INDL'
@@ -345,7 +445,10 @@ def normalize_compustat_fundamentals(
         return pd.DataFrame()
     f = df.copy()
     f["fiscal_period_end"] = pd.to_datetime(f["fiscal_period_end"], errors="coerce")
-    f["rdq"] = pd.to_datetime(f.get("rdq"), errors="coerce")
+    if "rdq" not in f.columns:
+        f["rdq"] = pd.NaT
+    else:
+        f["rdq"] = pd.to_datetime(f["rdq"], errors="coerce")
     f["filing_date"] = f["rdq"].fillna(f["fiscal_period_end"] + pd.to_timedelta(fallback_lag_days, unit="D"))
     numeric_cols = [
         "total_assets",
@@ -480,8 +583,15 @@ def run_wrds_queries(
     raw = {name: raw_sql_no_print(conn, sql) for name, sql in sqls.items()}
     ccm_norm = normalize_ccm_links(raw["ccm_links"])
     gvkeys = ccm_norm["gvkey"].dropna().astype(str).unique().tolist()
-    annual_sql = build_compustat_annual_sql(cfg, gvkeys)
-    quarterly_sql = build_compustat_quarterly_sql(cfg, gvkeys)
+    if not gvkeys:
+        raw["compustat_annual"] = pd.DataFrame()
+        raw["compustat_quarterly"] = pd.DataFrame()
+        return raw
+
+    annual_cols = get_wrds_table_columns(conn, cfg.compustat_annual_table)
+    quarterly_cols = get_wrds_table_columns(conn, cfg.compustat_quarterly_table)
+    annual_sql = build_compustat_annual_sql(cfg, gvkeys, available_columns=annual_cols)
+    quarterly_sql = build_compustat_quarterly_sql(cfg, gvkeys, available_columns=quarterly_cols)
     raw["compustat_annual"] = raw_sql_no_print(conn, annual_sql)
     raw["compustat_quarterly"] = raw_sql_no_print(conn, quarterly_sql)
     return raw
@@ -512,29 +622,119 @@ def normalize_wrds_payload(raw: dict[str, pd.DataFrame], cfg: WRDSInstitutionalC
 
 
 def wrds_pit_audit(fundamentals: pd.DataFrame, rebalance_dates: pd.Series | list[Any]) -> pd.DataFrame:
-    """Audit that fundamentals have filing dates not later than rebalance dates."""
+    """Audit that fundamentals have filing dates not later than rebalance dates.
 
+    DuckDB/pandas can return rebalance dates as a Series, numpy array,
+    DatetimeIndex, or DatetimeArray depending on pandas version and dtype
+    resolution.  Calling ``.unique()`` before sorting can return a
+    DatetimeArray, which does not implement ``sort_values``.  Normalize
+    through a Series first so the audit is stable across pandas 2.x/3.x.
+    """
+
+    columns = ["rebalance_date", "security_id", "feature", "source_timestamp", "passed"]
     if fundamentals.empty:
-        return pd.DataFrame(columns=["rebalance_date", "security_id", "feature", "source_timestamp", "passed"])
-    dates = pd.to_datetime(pd.Series(rebalance_dates).dropna().unique()).sort_values()
+        return pd.DataFrame(columns=columns)
+
+    # Keep this as a Series, not a DatetimeArray, so ``sort_values`` exists.
+    dates = (
+        pd.Series(pd.to_datetime(pd.Series(rebalance_dates), errors="coerce"))
+        .dropna()
+        .drop_duplicates()
+        .sort_values()
+        .reset_index(drop=True)
+    )
+    if dates.empty:
+        return pd.DataFrame(columns=columns)
+
     rows: list[dict[str, Any]] = []
     sample = fundamentals.copy()
-    sample["filing_date"] = pd.to_datetime(sample["filing_date"])
-    for date in dates:
+    sample["filing_date"] = pd.to_datetime(sample["filing_date"], errors="coerce")
+    sample = sample.dropna(subset=["security_id", "filing_date"])
+    if sample.empty:
+        return pd.DataFrame(columns=columns)
+
+    for date_value in dates:
+        date = pd.Timestamp(date_value)
         eligible = sample[sample["filing_date"] <= date].sort_values("filing_date")
-        latest = eligible.groupby("security_id").tail(1)
+        latest = eligible.groupby("security_id", as_index=False).tail(1)
         for _, row in latest.iterrows():
+            filing_date = pd.Timestamp(row["filing_date"])
             rows.append(
                 {
                     "rebalance_date": date.date(),
                     "security_id": row["security_id"],
                     "feature": "fundamentals_pti",
-                    "source_timestamp": row["filing_date"].date(),
-                    "passed": bool(row["filing_date"] <= date),
+                    "source_timestamp": filing_date.date(),
+                    "passed": bool(filing_date <= date),
                 }
             )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=columns)
 
+
+
+def insert_wrds_pit_audit_log(con: duckdb.DuckDBPyConnection, audit: pd.DataFrame, run_id: str = "v1.1_wrds") -> int:
+    """Insert WRDS PIT audit rows into the existing local schema safely.
+
+    The v1.0.0 schema stores PIT rows with `source_table`, `filing_date`,
+    and `failure_reason`. Some earlier drafts used a `detail` column. This
+    helper introspects the table and writes only compatible columns so the
+    institutional extension does not fail after a successful WRDS query.
+    """
+
+    if audit.empty:
+        return 0
+
+    cols_df = con.execute("PRAGMA table_info('pit_audit_log')").fetchdf()
+    existing = set(cols_df["name"].astype(str).tolist())
+
+    frame = audit.copy()
+    frame["rebalance_date"] = pd.to_datetime(frame["rebalance_date"]).dt.date
+    frame["source_timestamp"] = pd.to_datetime(frame["source_timestamp"], errors="coerce")
+    frame["source_date"] = frame["source_timestamp"].dt.date
+    frame["filing_date"] = frame["source_timestamp"].dt.date
+    frame["release_date"] = pd.NaT
+    frame["feature_name"] = frame.get("feature", "fundamentals_pti")
+    frame["source_table"] = "fundamentals_pti"
+    frame["failure_reason"] = np.where(frame["passed"], None, "WRDS fundamentals filing_date after rebalance_date")
+    frame["run_id"] = run_id
+    frame["audit_id"] = (
+        run_id
+        + ":"
+        + frame["rebalance_date"].astype(str)
+        + ":"
+        + frame["security_id"].astype(str)
+        + ":"
+        + frame["feature_name"].astype(str)
+    )
+    frame["detail"] = "v1.1.0 WRDS fundamentals PIT audit"
+    frame["audit_timestamp"] = pd.Timestamp.utcnow().tz_localize(None)
+
+    preferred = [
+        "audit_id",
+        "run_id",
+        "rebalance_date",
+        "security_id",
+        "feature_name",
+        "source_table",
+        "source_date",
+        "filing_date",
+        "release_date",
+        "source_timestamp",
+        "passed",
+        "failure_reason",
+        "detail",
+        "audit_timestamp",
+    ]
+    insert_cols = [c for c in preferred if c in existing and c in frame.columns]
+    if not insert_cols:
+        raise RuntimeError("pit_audit_log schema has no compatible columns for WRDS PIT audit insertion")
+
+    con.register("wrds_pit_audit_insert", frame[insert_cols])
+    col_sql = ", ".join(insert_cols)
+    con.execute(
+        f"INSERT OR REPLACE INTO pit_audit_log ({col_sql}) SELECT {col_sql} FROM wrds_pit_audit_insert"
+    )
+    return len(frame)
 
 def safe_print_summary(frames: dict[str, pd.DataFrame]) -> str:
     """Return safe row/column summaries for terminal output."""

@@ -23,6 +23,7 @@ from src.data.wrds_institutional import (
     upsert_duckdb,
     write_frame,
     wrds_pit_audit,
+    insert_wrds_pit_audit_log,
 )
 
 
@@ -133,21 +134,11 @@ def main() -> None:
         if dates.empty:
             dates = con.execute("SELECT DISTINCT trade_date AS signal_date FROM prices_daily ORDER BY trade_date LIMIT 20").fetchdf()
         audit = wrds_pit_audit(normalized["fundamentals_pti"], dates["signal_date"])
-        if not audit.empty:
-            con.register("wrds_pit_audit", audit)
-            con.execute(
-                """
-                INSERT INTO pit_audit_log (audit_timestamp, rebalance_date, security_id, feature_name,
-                                           source_timestamp, passed, detail)
-                SELECT CURRENT_TIMESTAMP, rebalance_date, security_id, feature,
-                       source_timestamp, passed, 'v1.1.0 WRDS fundamentals PIT audit'
-                FROM wrds_pit_audit
-                """
-            )
+        inserted_audit_rows = insert_wrds_pit_audit_log(con, audit, run_id="v1.1_wrds") if not audit.empty else 0
         con.close()
         passed = int(audit["passed"].sum()) if not audit.empty else 0
         total = len(audit)
-        print(f"WRDS PIT audit passed={passed}/{total}")
+        print(f"WRDS PIT audit passed={passed}/{total}; rows_logged={inserted_audit_rows}")
 
     print("\nDo not print or share licensed WRDS rows. Only summaries/counts should be shared.")
 

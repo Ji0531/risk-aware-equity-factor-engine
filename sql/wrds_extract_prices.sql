@@ -18,7 +18,7 @@ SELECT
 FROM crsp.dsf AS dsf
 JOIN crsp.stocknames AS names
   ON dsf.permno = names.permno
- AND dsf.date BETWEEN names.namedt AND COALESCE(names.nameendt, DATE '9999-12-31')
+ AND dsf.date BETWEEN names.namedt AND COALESCE(names.nameenddt, DATE '9999-12-31')
 LEFT JOIN crsp.dsedelist AS dl
   ON dsf.permno = dl.permno
  AND dsf.date = dl.dlstdt

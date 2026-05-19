@@ -124,6 +124,38 @@ def test_wrds_pit_audit_detects_only_eligible_filing_dates() -> None:
     assert audit["passed"].all()
 
 
+
+
+def test_wrds_pit_audit_accepts_datetimearray_rebalance_dates() -> None:
+    fundamentals = pd.DataFrame(
+        {
+            "security_id": ["CRSP:10001", "CRSP:10002"],
+            "filing_date": ["2020-03-01", "2020-03-15"],
+            "fiscal_period_end": ["2019-12-31", "2019-12-31"],
+        }
+    )
+    # This mimics the failure mode produced by pd.to_datetime(...).unique(),
+    # which returns a DatetimeArray without a sort_values method.
+    rebalance_dates = pd.to_datetime(pd.Series(["2020-06-30", "2020-04-30", "2020-06-30"])).unique()
+    audit = wrds_pit_audit(fundamentals, rebalance_dates)
+    assert not audit.empty
+    assert audit["passed"].all()
+    assert audit["rebalance_date"].astype(str).min() == "2020-04-30"
+
+
+def test_wrds_pit_audit_returns_empty_for_missing_rebalance_dates() -> None:
+    fundamentals = pd.DataFrame(
+        {
+            "security_id": ["CRSP:10001"],
+            "filing_date": ["2020-03-01"],
+            "fiscal_period_end": ["2019-12-31"],
+        }
+    )
+    audit = wrds_pit_audit(fundamentals, [None, pd.NaT])
+    assert audit.empty
+    assert list(audit.columns) == ["rebalance_date", "security_id", "feature", "source_timestamp", "passed"]
+
+
 def test_fundamental_signal_pit_alignment_guard() -> None:
     bad = pd.DataFrame({"signal_date": ["2020-01-31"], "filing_date": ["2020-02-01"]})
     with pytest.raises(AssertionError):
@@ -147,3 +179,105 @@ def test_value_quality_signal_generation() -> None:
     out = add_value_quality_signals(frame)
     assert {"value_raw", "quality_raw", "value_z", "quality_z"}.issubset(out.columns)
     assert out["quality_z"].notna().sum() == 3
+
+
+def test_crsp_sql_uses_wrds_stocknames_nameenddt_column() -> None:
+    sql = build_crsp_daily_sql(_cfg(), limit_permnos=10).lower()
+    assert "names.nameenddt" in sql
+    assert "names.nameendt" not in sql
+
+
+def test_compustat_annual_sql_does_not_assume_rdq_column() -> None:
+    from src.data.wrds_institutional import build_compustat_annual_sql
+
+    sql = build_compustat_annual_sql(_cfg(), limit_gvkeys=["001000"]).lower()
+    assert "cast(null as date) as rdq" in sql
+
+
+def test_wrds_pit_audit_insert_matches_v1_schema(tmp_path) -> None:
+    import duckdb
+    from src.data.wrds_institutional import insert_wrds_pit_audit_log
+
+    db_path = tmp_path / "audit.duckdb"
+    con = duckdb.connect(str(db_path))
+    con.execute(
+        """
+        CREATE TABLE pit_audit_log (
+            audit_id TEXT NOT NULL,
+            run_id TEXT,
+            rebalance_date DATE NOT NULL,
+            security_id TEXT NOT NULL,
+            feature_name TEXT NOT NULL,
+            source_table TEXT NOT NULL,
+            source_date DATE,
+            filing_date DATE,
+            release_date DATE,
+            source_timestamp TIMESTAMP,
+            passed BOOLEAN NOT NULL,
+            failure_reason TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (audit_id, rebalance_date, security_id, feature_name)
+        )
+        """
+    )
+    audit = pd.DataFrame(
+        {
+            "rebalance_date": ["2021-06-30"],
+            "security_id": ["CRSP:10001"],
+            "feature": ["fundamentals_pti"],
+            "source_timestamp": ["2021-03-31"],
+            "passed": [True],
+        }
+    )
+    inserted = insert_wrds_pit_audit_log(con, audit, run_id="test_wrds")
+    assert inserted == 1
+    result = con.execute(
+        "SELECT run_id, feature_name, source_table, filing_date, passed FROM pit_audit_log"
+    ).fetchdf()
+    assert result.loc[0, "run_id"] == "test_wrds"
+    assert result.loc[0, "feature_name"] == "fundamentals_pti"
+    assert result.loc[0, "source_table"] == "fundamentals_pti"
+    assert str(result.loc[0, "filing_date"])[:10] == "2021-03-31"
+    assert bool(result.loc[0, "passed"])
+    con.close()
+
+
+def test_compustat_quarterly_sql_falls_back_when_gpq_missing() -> None:
+    from src.data.wrds_institutional import build_compustat_quarterly_sql
+
+    available = {
+        "gvkey",
+        "datadate",
+        "fyearq",
+        "fqtr",
+        "rdq",
+        "atq",
+        "ltq",
+        "saleq",
+        "cogsq",
+        "oibdpq",
+        "niq",
+        "ceqq",
+        "seqq",
+        "pstkq",
+    }
+    sql = build_compustat_quarterly_sql(_cfg(), limit_gvkeys=["001000"], available_columns=available).lower()
+    assert "gpq as gross_profit" not in sql
+    assert "(saleq - cogsq) as gross_profit" in sql
+    assert "cast(null as double precision) as capex" in sql
+
+
+def test_compustat_quarterly_sql_preserves_gpq_when_available() -> None:
+    from src.data.wrds_institutional import build_compustat_quarterly_sql
+
+    available = {"gvkey", "datadate", "gpq", "saleq"}
+    sql = build_compustat_quarterly_sql(_cfg(), limit_gvkeys=["001000"], available_columns=available).lower()
+    assert "gpq as gross_profit" in sql
+
+
+def test_compustat_table_column_metadata_split() -> None:
+    from src.data.wrds_institutional import _split_wrds_table
+
+    assert _split_wrds_table("comp.fundq") == ("comp", "fundq")
+    with pytest.raises(ValueError):
+        _split_wrds_table("fundq")
