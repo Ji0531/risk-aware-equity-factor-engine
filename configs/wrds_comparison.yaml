@@ -1,0 +1,13 @@
+paths:
+  db_path: data/processed/research.duckdb
+  public_signal_dir: data/processed/signals
+  wrds_signal_dir_candidates:
+    - data/processed/signals_wrds_full
+    - data/processed/signals_wrds
+  output_dir: data/processed/wrds_comparison
+acceptance:
+  min_wrds_value_coverage: 0.05
+  min_wrds_quality_coverage: 0.05
+  require_public_ic: true
+  require_wrds_ic: true
+  require_wrds_pit_no_failures: true
