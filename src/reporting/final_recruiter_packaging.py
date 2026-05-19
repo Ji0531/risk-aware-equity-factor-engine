@@ -188,22 +188,54 @@ Raw WRDS rows are not included in the repository or release assets. Licensed WRD
 
     resume = """# Final Resume Bullets
 
-- Built a Python/DuckDB/Streamlit equity-factor research platform that evaluates signals through point-in-time controls, transaction costs, capacity, VaR/ES, stress testing, regime overlays, and robustness validation.
-- Extended the public MVP into a WRDS institutional route using CRSP, Compustat, and CCM links; activated filing-date-safe value/quality signals and preserved licensed-data non-distribution.
-- Implemented portfolio/risk diagnostics across gross, linear-net, spread-net, impact-net, and capacity-adjusted tiers; final positioning remained research-supported-with-limitations rather than live-trading alpha.
-- Created recruiter-facing final reports, model validation memos, GitHub releases, and a Streamlit dashboard with explicit PBO/overfitting and WRDS data-lineage limitations.
+Use one or two bullets depending on space. Keep the role-specific version that best matches the job.
+
+## Quant Research / Systematic Equity
+
+- Built a Python/DuckDB/Streamlit equity-factor research platform that evaluates momentum, low-volatility, liquidity, value, and quality signals through point-in-time controls, transaction costs, capacity, constrained portfolio construction, VaR/ES, stress testing, regime overlays, and robustness validation; final conclusion was `portfolio_grade_research_platform_supported_with_limitations`, not a market-beating claim.
+
+- Extended a public-data factor MVP to an institutional WRDS route using CRSP/Compustat/CCM, filing-date-safe fundamentals, delisting-aware CRSP returns, and public-vs-WRDS diagnostics; generated 688k+ WRDS signal rows across 7.7k+ CRSP securities with aggregate-only reporting and no redistribution of licensed raw data.
+
+## Portfolio / Risk Analyst
+
+- Developed portfolio and model-risk reporting layers for equity factor portfolios, including gross/net/capacity-adjusted cost tiers, turnover, ADV participation diagnostics, VaR/ES, drawdown, factor attribution, stress scenarios, risk contribution, and conservative regime overlays.
+
+- Produced release-ready model validation memos and acceptance gates covering data integrity, signal sanity, optimizer feasibility, cost realism, risk reporting completeness, validation robustness, PBO-style overfitting warnings, and licensed-data handling.
+
+## Quant Developer
+
+- Implemented a modular research stack with config-driven experiments, DuckDB persistence, pytest regression gates, Streamlit dashboards, release-check scripts, and Markdown/PDF reporting; shipped versioned GitHub releases from public MVP through WRDS institutional extensions.
+
+## Short version for a one-page resume
+
+- Built a portfolio-grade equity factor research engine in Python/DuckDB/Streamlit, extending public data to WRDS CRSP/Compustat/CCM and validating factor portfolios with PIT controls, costs, capacity, VaR/ES, stress tests, regime overlays, robustness checks, and model-risk reporting.
 """
     config.outputs["resume_final_bullets"].write_text(resume, encoding="utf-8")
 
     interview = """# Final Interview Script
 
-## 60-second pitch
+## 30-second version
+
+I did not just backtest factors; I built a credible research and risk engine. The project evaluates whether established equity factor ideas survive point-in-time controls, transaction costs, capacity, portfolio constraints, VaR/ES, stress testing, validation, and WRDS data-lineage checks. It is not a market-beating claim and not a live-trading claim.
+
+## 60-second version
 
 I built a risk-aware equity factor portfolio engine. The point was not to claim a new alpha, but to test whether known factor ideas survive the same checks an institutional research team would require: point-in-time data, WRDS CRSP/Compustat/CCM lineage, transaction costs, capacity, portfolio constraints, VaR/ES, stress testing, regime overlays, and validation. The final result is a research platform with documented limitations, not a live-trading strategy.
 
+## 5-minute walkthrough
+
+1. Start with the public MVP: price-based momentum, low-volatility, liquidity, baseline portfolios, costs, risk, regime overlay, and validation.
+2. Extend to the WRDS institutional route: CRSP prices, Compustat fundamentals, CCM linking, filing-date-safe value/quality activation, and PIT audit.
+3. Apply the portfolio/risk stack to WRDS: aggregate portfolio metrics, cost tiers, drawdown, VaR/ES, and public-vs-WRDS comparisons.
+4. Package the work: dashboard pages, reports, model-validation memos, acceptance gates, GitHub releases, and recruiter-facing scripts.
+
+## Why not claim alpha
+
+Because the most professional conclusion is `portfolio_grade_research_platform_supported_with_limitations`. The public MVP retained weak-signal and PBO/overfitting warnings, and the WRDS route improves data lineage and universe breadth but still does not prove a deployable trading strategy.
+
 ## If asked what failed
 
-The public MVP had weak composite IC and the validation layer kept a PBO-style warning. I kept those limitations in the final reports rather than tuning them away.
+The public MVP had weak composite IC and the validation layer retained a PBO-style warning. I kept those limitations in the final reports rather than tuning them away.
 
 ## If asked why WRDS matters
 
@@ -216,7 +248,20 @@ WRDS let me move from a public large-cap proxy to a CRSP/Compustat/CCM instituti
         evidence_rows.append({"artifact": str(path.relative_to(config.project_root)), "exists": path.exists(), "purpose": "prior release evidence"})
     evidence_rows.append({"artifact": str(config.dashboard_page.relative_to(config.project_root)), "exists": config.dashboard_page.exists(), "purpose": "dashboard page"})
     evidence = pd.DataFrame(evidence_rows)
-    config.outputs["project_evidence_index"].write_text("# Project Evidence Index\n\n" + _markdown_table(evidence), encoding="utf-8")
+    evidence_note = """# Project Evidence Index
+
+Use this file to quickly navigate the strongest recruiter-facing artifacts.
+
+## Evidence table
+
+""" + _markdown_table(evidence) + """
+
+## Data and licensed-material boundary
+
+Raw WRDS rows are not included in the repository or release assets. Generated `data/processed/` artifacts remain local-only and should not be committed. `.env`, `.pgpass`, `data/raw/`, `data/interim/`, and `data/processed/` are excluded from public release assets.
+"""
+    config.outputs["project_evidence_index"].write_text(evidence_note, encoding="utf-8")
+
 
     release_notes = f"""# GitHub Release Notes — v1.4.0
 ## Risk-Aware Equity Factor Portfolio Engine — Final Recruiter Package
