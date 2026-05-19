@@ -138,3 +138,45 @@ def preprocess_component(
         out[output_col] = out[z_col]
     helper_cols = [col for col in out.columns if col.startswith(f"_{raw_col}_")]
     return out.drop(columns=helper_cols)
+
+
+def winsorize_series(
+    series: pd.Series,
+    lower: float = 0.01,
+    upper: float = 0.99,
+) -> pd.Series:
+    """Winsorize a single cross-section represented as a Series.
+
+    This compatibility helper is used by the WRDS fundamental signal layer,
+    where value and quality are already grouped by signal_date before the
+    function is called. Existing Week 3 code uses ``winsorize_by_date`` for
+    panel-shaped data; this helper preserves the same quantile/clip behavior
+    for one cross-section.
+    """
+    if lower < 0 or upper > 1 or lower >= upper:
+        raise ValueError("winsorization quantiles must satisfy 0 <= lower < upper <= 1")
+    out = pd.to_numeric(series, errors="coerce").copy()
+    valid = out.dropna()
+    if valid.empty:
+        return out
+    lo = valid.quantile(lower)
+    hi = valid.quantile(upper)
+    return out.clip(lo, hi)
+
+
+def cross_sectional_zscore(series: pd.Series) -> pd.Series:
+    """Z-score a single cross-section represented as a Series.
+
+    NaNs remain NaN. Constant non-null cross-sections are returned as zeros for
+    the non-null entries, matching the stable behavior used by ``zscore_by_date``.
+    """
+    out = pd.to_numeric(series, errors="coerce").copy()
+    valid = out.dropna()
+    if valid.empty:
+        return pd.Series(float("nan"), index=out.index)
+    std = valid.std(ddof=0)
+    if pd.isna(std) or std == 0:
+        z = pd.Series(float("nan"), index=out.index)
+        z.loc[valid.index] = 0.0
+        return z
+    return (out - valid.mean()) / std

@@ -1,0 +1,51 @@
+# configs/wrds.yaml
+# v1.1.0 institutional route configuration.
+# Keep credentials in .env / .pgpass, never in this file.
+
+wrds:
+  username_env: WRDS_USERNAME
+  db_path: data/processed/research.duckdb
+  raw_dir: data/raw/wrds
+  interim_dir: data/interim/wrds
+  processed_dir: data/processed/wrds
+  start_date: "2010-01-01"
+  end_date: "2026-05-15"
+  cache_raw: true
+  dry_run_print_sql: true
+
+crsp:
+  daily_table: crsp.dsf
+  monthly_table: crsp.msf
+  names_table: crsp.stocknames
+  delist_table: crsp.dsedelist
+  share_codes: [10, 11]
+  exchange_codes: [1, 2, 3]
+  require_common_stock: true
+  use_delisting_returns: true
+  adjust_price_with_cfacpr: true
+
+ccm:
+  link_table: crsp.ccmxpf_lnkhist
+  linktypes: [LC, LU, LS]
+  linkprim: [P, C]
+
+compustat:
+  annual_table: comp.funda
+  quarterly_table: comp.fundq
+  industrial_format: INDL
+  standard_data_format: STD
+  consolidated: C
+  domestic: D
+  fallback_annual_filing_lag_days: 90
+  fallback_quarterly_filing_lag_days: 45
+
+signals:
+  enable_value_quality_after_pit_fundamentals: true
+  value_metric: book_to_market
+  quality_metrics: [gross_profitability, accruals, leverage]
+  winsorize: [0.01, 0.99]
+  neutralize: [sector]
+
+smoke_test:
+  limit_permnos: 50
+  no_licensed_rows_in_terminal: true
