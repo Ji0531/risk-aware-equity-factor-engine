@@ -1,0 +1,22 @@
+paths:
+  comparison_dir: data/processed/wrds_comparison
+  wrds_signal_dir: data/processed/signals_wrds_full
+  validation_dir: data/processed/validation
+  output_dir: docs
+  db_path: data/processed/research.duckdb
+report:
+  report_md: institutional_report_v1_1.md
+  report_html: institutional_report_v1_1.html
+  model_validation_addendum_md: model_validation_memo_v1_1_addendum.md
+  release_notes_md: release_notes_v1_1_0.md
+  acceptance_csv: v1_1_release_acceptance_summary.csv
+positioning:
+  conclusion: institutional_extension_supported_with_limitations
+  no_live_trading_claim: true
+  no_market_beating_claim: true
+  preserve_pbo_warning: true
+acceptance:
+  require_comparison_acceptance_all_passed: true
+  min_wrds_value_coverage: 0.05
+  min_wrds_quality_coverage: 0.05
+  require_wrds_pit_audit_passed: true
