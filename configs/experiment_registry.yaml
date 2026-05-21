@@ -1,0 +1,7 @@
+paths:
+  experiments_root: data/processed/experiments
+  output_csv: data/processed/experiments/experiment_registry.csv
+  output_report: data/processed/experiments/experiment_registry_report.md
+
+settings:
+  default_cost_tier: gross

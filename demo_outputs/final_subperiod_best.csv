@@ -1,0 +1,4 @@
+experiment,strategy,annualized_return,annualized_volatility,sharpe,max_drawdown,ending_wealth,acceptance_passed
+2010_2014,wrds_rank_value_long_only,0.247371,0.150844,1.639913,-0.265446,2.915683,8/8
+2015_2019,wrds_rank_lowvol_long_only,0.138993,0.103683,1.340559,-0.171997,1.895272,8/8
+2020_2024,wrds_rank_value_long_only,0.234047,0.298115,0.785089,-0.435672,2.807517,8/8

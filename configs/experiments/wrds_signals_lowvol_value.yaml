@@ -1,0 +1,67 @@
+# Experiment: emphasize low-volatility and value after the base run showed
+# low-vol had the best risk-adjusted performance and value had the highest wealth.
+
+rebalance_frequency: monthly
+signal_date_policy: month_end
+forward_return_horizons_months: [1, 3, 6, 12]
+security_id_prefix: "CRSP:"
+
+preprocessing:
+  winsorize_quantiles: [0.01, 0.99]
+  zscore_by: signal_date
+  neutralize:
+    sector: false
+    size: false
+  minimum_names_per_sector: 2
+  minimum_non_missing_components: 2
+  missing_policy: rowwise_available_components
+
+fundamentals:
+  enabled: true
+  require_pit_audit_passed: true
+  market_cap_shares_out_scale: 1.0
+
+components:
+  momentum_12_1:
+    enabled: true
+    daily_approx_lookback_days: 252
+    daily_approx_skip_days: 21
+    weight: 0.10
+  lowvol:
+    enabled: true
+    lookback_days: 126
+    annualization: 252
+    weight: 0.45
+  liquidity:
+    enabled: true
+    lookback_days: 63
+    role: screen_and_penalty
+    alpha_claim: false
+    weight: 0.10
+  value:
+    enabled: true
+    metrics: [book_to_market]
+    weight: 0.35
+  quality:
+    enabled: false
+    metrics: [gross_profitability, accruals, leverage]
+    weight: 0.00
+
+composite:
+  initial_method: weighted_average_of_available_components
+  optimize_weights: false
+  rationale: "Experiment: low-vol/value emphasis based on base diagnostic interpretation, not in-sample IC optimization."
+
+diagnostics:
+  ic_methods: [pearson, spearman]
+  quintiles: 5
+  min_names_for_spread: 20
+  output_dir: data/processed/signals_wrds_lowvol_value
+
+acceptance_gate:
+  require_wrds_fundamentals_non_empty: true
+  require_wrds_pit_audit_passed: true
+  require_value_or_quality_coverage: true
+  minimum_value_coverage: 0.10
+  minimum_quality_coverage: 0.00
+  weak_signal_policy: "Document; do not hide or tune away."

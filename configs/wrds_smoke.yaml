@@ -1,0 +1,34 @@
+wrds:
+  db_path: data/processed/research_smoke.duckdb
+  raw_dir: data/raw/wrds_smoke
+  interim_dir: data/interim/wrds_smoke
+  processed_dir: data/processed/wrds_smoke
+  start_date: "2018-01-01"
+  end_date: "2022-12-31"
+  cache_raw: true
+
+crsp:
+  daily_table: crsp.dsf
+  monthly_table: crsp.msf
+  names_table: crsp.stocknames
+  delist_table: crsp.dsedelist
+  share_codes: [10, 11]
+  exchange_codes: [1, 2, 3]
+  require_common_stock: true
+  use_delisting_returns: true
+  adjust_price_with_cfacpr: true
+
+ccm:
+  link_table: crsp.ccmxpf_lnkhist
+  linktypes: [LC, LU, LS]
+  linkprim: [P, C]
+
+compustat:
+  annual_table: comp.funda
+  quarterly_table: comp.fundq
+  industrial_format: INDL
+  standard_data_format: STD
+  consolidated: C
+  domestic: D
+  fallback_annual_filing_lag_days: 90
+  fallback_quarterly_filing_lag_days: 45

@@ -1,123 +1,100 @@
-# Risk-Aware Equity Factor Portfolio Engine
+# Risk-Aware Equity Factor Engine
 
-**From alpha signals to cost-aware portfolio risk validation**
+A Python research engine for testing US equity factor ideas from signal construction through portfolio risk diagnostics.
 
-This repository is a portfolio-grade research platform for evaluating whether common equity factor ideas remain credible after point-in-time data controls, transaction costs, capacity constraints, risk attribution, stress testing, regime overlays, and robustness validation.
+The project has two data routes:
 
-> **Positioning:** I did not just backtest factors; I built a credible research and risk engine.
+- a public-data MVP for quick iteration;
+- a WRDS route using CRSP, Compustat, and CCM for point-in-time fundamentals, delisting-aware returns, and larger-universe experiments.
 
-This project is not a market-beating claim, not investment advice, and not a live-trading system. It is a reproducible research and model-risk framework designed for Quant Research, Systematic Equity, Portfolio Analyst, Market Risk, and Quant Developer recruiting.
+The Streamlit app includes a small aggregate demo, so the dashboard opens even when the private `data/` folder is not present.
 
----
+## What it does
 
-## What this project demonstrates
+- Builds factor signals: momentum, low-volatility, liquidity, value, and quality/profitability.
+- Forms long-only rank portfolios and evaluates gross, net, spread, impact, and capacity-adjusted cost tiers.
+- Reports Sharpe, annualized return, drawdown, ending wealth, turnover, VaR, and expected shortfall.
+- Compares 21 WRDS experiment variants, including quality fixes, low-vol/value composites, cost stress, and subperiod tests.
+- Summarizes the final results in a clean Streamlit dashboard.
 
-The project starts with a public-data MVP and then extends to an institutional WRDS route:
+## Main results
 
-| Release | Scope | Result |
-|---|---|---|
-| v1.0.0 | Public MVP, costs, risk, validation, dashboard, report | `research_supported_with_limitations` |
-| v1.1.0 | CRSP/Compustat/CCM ingestion, PIT fundamentals, value/quality activation | `institutional_extension_supported_with_limitations` |
-| v1.2.0 | WRDS portfolio/risk extension and public-vs-WRDS portfolio comparison | `wrds_portfolio_risk_supported_with_limitations` |
-| v1.3.0 | WRDS validation/dashboard integration | `wrds_validation_dashboard_supported_with_limitations` |
-| v1.4.0 | Final recruiter package, evidence index, resume bullets, interview script | `portfolio_grade_research_platform_supported_with_limitations` |
+| Question | Result |
+|---|---|
+| Best full-period single factor by Sharpe | **Low-volatility** |
+| Best full-period composite by Sharpe | **lowvol_value** |
+| Best full-period composite by return | **profitability_only** |
+| Best quality replacement | **profitability_only** |
+| Best composite in 2010–2014 and 2015–2019 | **lowvol_value** |
+| Best composite in 2020–2024 | **profitability_only** |
 
-The final WRDS route uses aggregate diagnostics only. **Licensed WRDS raw rows are not included in this repository or release assets.**
+The original quality definition was weak. A component audit showed that the leverage penalty worked against the signal; replacing the quality sleeve with gross profitability improved the quality strategy across the tested subperiods.
 
----
-
-## Headline evidence
-
-### Public MVP
-
-- Built a public-data factor research pipeline with point-in-time checks, monthly signal diagnostics, cost tiers, optimizer diagnostics, VaR/ES, factor attribution, stress testing, regime overlay, and validation.
-- Final public validation conclusion: `research_supported_with_limitations`.
-- PBO-style proxy warning remained visible: the project explicitly documents overfitting risk rather than hiding it.
-
-### WRDS institutional extension
-
-- Expanded from a 50-name public MVP universe to a CRSP/Compustat/CCM institutional route.
-- Built a WRDS signal panel with **688,455** signal rows and **7,786** CRSP securities.
-- Activated filing-date-safe value and quality signals with mean coverage of roughly **88.7%** and **93.7%**.
-- Extended the WRDS signal route into portfolio/risk diagnostics with **30** cost-tier metric rows and full aggregate risk reporting.
-- Published final recruiter release with acceptance gate passed and no raw WRDS data redistributed.
-
----
-
-## Core research questions
-
-The report pre-registers and answers five questions:
-
-1. **Signal validity:** Do value, momentum, quality, low-volatility, and liquidity signals show IC or spread evidence after preprocessing?
-2. **Implementation validity:** Do portfolios retain meaningful behavior after transaction costs, turnover limits, and capacity constraints?
-3. **Risk validity:** Does risk-aware construction reduce drawdown, tail risk, concentration, or unintended exposure versus naive baselines?
-4. **Regime overlay validity:** Does conservative exposure scaling improve downside risk without aggressive factor timing?
-5. **Robustness:** Are conclusions stable across validation splits, subperiods, cost assumptions, and portfolio variants?
-
----
-
-## Repository map
-
-```text
-configs/      YAML configuration for data, signals, execution, risk, validation, WRDS routes, and releases
-src/data/     data ingestion, DuckDB schema, WRDS connection, PIT audit, CRSP/Compustat/CCM pipeline
-src/signals/  momentum, low-vol, liquidity, value, quality, preprocessing, composite scores, diagnostics
-src/backtest/ baseline/optimized/WRDS portfolio engines, validation, metrics
-src/risk/     VaR/ES, drawdown, attribution, stress testing, risk contribution
-src/regime/   conservative regime state and exposure overlay
-src/reporting/report and release artifact generators
-dashboard/    Streamlit dashboard pages including WRDS Institutional and Final Recruiter Package
-docs/         final reports, model validation memos, release notes, evidence index, resume/interview artifacts
-tests/        acceptance, regression, leakage, cost, risk, optimizer, and packaging tests
-```
-
----
-
-## Reproducibility
-
-The public MVP can be reproduced without WRDS using the public-data route. The institutional extension requires a valid WRDS account with CRSP, Compustat North America, and CCM access.
+## Quick start
 
 ```bash
 conda create -n risk-factor python=3.12 -y
 conda activate risk-factor
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-pytest -q
-```
-
-Public report generation:
-
-```bash
-python -m src.reporting.run_packaging --project-root . --output-dir docs --include-pdf
-```
-
-WRDS institutional report generation requires local licensed data access and must not print or commit raw WRDS rows. Aggregate-only reports are generated with:
-
-```bash
-python -m src.reporting.run_final_recruiter_packaging \
-  --config configs/final_recruiter_packaging.yaml
-```
-
-Dashboard:
-
-```bash
 streamlit run dashboard/app.py
 ```
 
----
+The app will use `demo_outputs/` by default. If your local `data/processed/` folder exists, the dashboard automatically reads the latest generated outputs instead.
 
-## Final recruiting narrative
+## WRDS run
 
-**One sentence:** I built a Python/DuckDB/Streamlit research platform that takes equity factor ideas through point-in-time data controls, transaction costs, capacity, constrained portfolio construction, VaR/ES, stress testing, regime overlays, and robustness validation, then extended it to WRDS with CRSP/Compustat/CCM while preserving model-risk limitations.
+WRDS data is not included in this repository. With a WRDS account:
 
-**What I would emphasize in interviews:** The strongest part of the project is not the Sharpe ratio. It is the discipline: every stage has acceptance gates, negative results are documented, raw licensed data is not redistributed, and the final conclusion is deliberately limited.
+```bash
+pip install -r requirements-wrds.txt
+export WRDS_USERNAME="your_wrds_username"
 
----
+python -m src.data.run_wrds_institutional_pipeline \
+  --config configs/wrds.yaml \
+  --username "$WRDS_USERNAME" \
+  --create-pgpass
 
-## Important limitations
+python -m src.data.wrds_access_probe \
+  --username "$WRDS_USERNAME"
 
-- This repository does not contain raw WRDS data.
-- Results are research diagnostics, not investment advice.
-- The public MVP has survivorship and public-data limitations.
-- The WRDS route improves data lineage and universe breadth but does not prove deployable alpha.
-- PBO/overfitting warnings are intentionally retained.
+python -m src.data.run_wrds_institutional_pipeline \
+  --config configs/wrds.yaml \
+  --username "$WRDS_USERNAME"
+
+python -m src.signals.run_wrds_value_quality_signals \
+  --db data/processed/research.duckdb \
+  --config configs/wrds_signals.yaml \
+  --output-dir data/processed/signals_wrds_full
+
+python -m src.backtest.run_wrds_portfolio_risk \
+  --config configs/wrds_portfolio_risk.yaml
+
+python -m src.reporting.run_wrds_visual_report \
+  --config configs/wrds_visual_report.yaml
+```
+
+For experiment comparison:
+
+```bash
+python -m src.reporting.run_experiment_registry \
+  --config configs/experiment_registry.yaml
+
+python scripts/build_final_experiment_synthesis.py
+```
+
+## Repository map
+
+```text
+configs/       YAML configs for data, signals, portfolios, risk, WRDS, and experiments
+src/           data, signal, portfolio, risk, execution, and reporting code
+dashboard/     Streamlit app
+demo_outputs/  aggregate demo outputs used when data/ is not present
+docs/          methodology notes and final experiment synthesis
+tests/         unit and acceptance tests
+scripts/       experiment and reporting helpers
+```
+
+## Data note
+
+Do not commit WRDS raw data, DuckDB databases, `.env`, `.pgpass`, or security-level licensed files. Keep those files local and use aggregate CSVs, plots, and markdown reports for demos.

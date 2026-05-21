@@ -1,0 +1,52 @@
+paths:
+  db_path: data/processed/research.duckdb
+  output_dir: data/processed/wrds_portfolio_risk_cost_2x
+  public_cost_metrics_path: data/processed/costs_capacity/baseline_metrics_cost_tiers.csv
+  public_optimized_metrics_path: data/processed/optimized/optimized_metrics.csv
+universe:
+  security_id_prefix: CRSP:%
+  start_date: '2010-01-01'
+  end_date: null
+  min_names_per_rebalance: 50
+  min_non_missing_scores: 20
+portfolio:
+  max_weight: 0.02
+  top_fraction: 0.3
+  min_weight: 0.0
+  min_non_missing_components_for_composite: 2
+  strategies:
+  - name: wrds_equal_weight
+    signal: null
+    method: equal_weight
+  - name: wrds_rank_composite_long_only
+    signal: composite_score
+    method: rank_long_only
+  - name: wrds_rank_value_long_only
+    signal: value_z
+    method: rank_long_only
+  - name: wrds_rank_quality_long_only
+    signal: quality_z
+    method: rank_long_only
+  - name: wrds_rank_momentum_long_only
+    signal: momentum_z
+    method: rank_long_only
+  - name: wrds_rank_lowvol_long_only
+    signal: lowvol_z
+    method: rank_long_only
+execution:
+  linear_cost_bps: 10.0
+  spread_cost_bps: 15.0
+  impact_cost_bps_per_one_way_turnover: 30.0
+  capacity_adjusted_extra_bps_per_one_way_turnover: 50.0
+risk:
+  annualization: 252
+  var_levels:
+  - 0.95
+  - 0.99
+acceptance:
+  min_metric_rows: 6
+  max_weight_sum_abs_error: 1.0e-08
+  min_wrds_price_rows: 100000
+  min_wrds_signal_rows: 100000
+  require_tail_risk: true
+  require_public_comparison: true

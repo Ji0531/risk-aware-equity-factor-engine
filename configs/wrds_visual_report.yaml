@@ -1,0 +1,15 @@
+# Aggregate-only WRDS visual report configuration.
+# This reads derived CSV diagnostics, not licensed WRDS raw rows.
+
+paths:
+  portfolio_dir: data/processed/wrds_portfolio_risk
+  signal_dir: data/processed/signals_wrds_full
+  output_dir: data/processed/wrds_portfolio_risk/plots
+  report_path: docs/wrds_visual_report.md
+
+plot:
+  cost_tier: gross
+  max_strategies: 12
+  dpi: 150
+  figsize_wide: [11.0, 6.2]
+  figsize_bar: [10.0, 5.8]

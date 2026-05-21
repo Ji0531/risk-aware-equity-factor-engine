@@ -1,8 +1,0 @@
-gate,passed,detail
-final_report_md,True,Markdown report generated
-final_report_html,True,Printable HTML report generated
-final_report_pdf,True,PDF generated when include_pdf=True
-model_validation_memo,True,Model validation memo generated
-recruiter_materials,True,Recruiter materials generated
-validation_gate,True,research_supported_with_limitations
-pbo_warning_documented,True,pbo_proxy=0.5857142857142857

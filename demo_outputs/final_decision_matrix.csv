@@ -1,0 +1,7 @@
+category,winner_or_status,evidence,caveat
+Best full-period single-factor Sharpe,wrds_rank_lowvol_long_only,"Sharpe=1.036, return=0.140, DD=-0.349",Historical WRDS diagnostic.
+Best full-period composite by Sharpe,lowvol_value,"Sharpe=0.914, return=0.150, DD=-0.407",Best risk-adjusted composite in the tested full period.
+Best full-period composite by return,profitability_only,"Return=0.163, Sharpe=0.869, DD=-0.421",Higher return came with more drawdown than lowvol_value.
+Best full-period quality replacement,profitability_only,"Quality-only Sharpe=0.884, return=0.177, DD=-0.409",Next step: sector/size-neutral check.
+Best composite by subperiod,"2010_2014: lowvol_value, 2015_2019: lowvol_value, 2020_2024: profitability_only",Subperiod winners selected by gross Sharpe.,Different regimes favored different composites.
+Best quality variant by subperiod,profitability_only across all three subperiods,Profitability-only beat the original quality definition in each subperiod.,"Use as research evidence, not a trade recommendation."

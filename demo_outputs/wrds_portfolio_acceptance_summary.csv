@@ -1,0 +1,9 @@
+gate,passed,detail
+wrds_signal_rows_positive,True,rows=688455
+wrds_price_rows_positive,True,rows=14433729
+weights_generated,True,rows=1632530
+weights_sum_to_one,True,max_abs_error=8.88e-16
+metrics_generated,True,rows=30
+tail_risk_present,True,VaR/ES columns present
+public_comparison_generated,True,rows=2
+no_live_trading_claim,True,aggregate diagnostic report

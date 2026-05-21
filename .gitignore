@@ -6,18 +6,23 @@ __pycache__/
 .ruff_cache/
 .venv/
 venv/
-.env
 
-# Data artifacts
+# Secrets / local credentials
+.env
+*.env
+.pgpass
+.streamlit/secrets.toml
+
+# WRDS and generated data artifacts
+data/
 *.duckdb
 *.duckdb.wal
-data/raw/**
-data/interim/**
-data/processed/**
-!data/raw/.gitkeep
-!data/interim/.gitkeep
-!data/processed/.gitkeep
-!data/external/.gitkeep
+*.parquet
+*.pkl
+*.pickle
+
+# Demo aggregate outputs stay in the repo
+!demo_outputs/**
 
 # OS/editor
 .DS_Store

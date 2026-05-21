@@ -1,0 +1,7 @@
+experiment,strategy,annualized_return,annualized_volatility,sharpe,max_drawdown,ending_wealth,acceptance_passed
+lowvol_value,wrds_rank_composite_long_only,0.150432,0.164659,0.913601,-0.406766,7.985267,8/8
+no_quality,wrds_rank_composite_long_only,0.151662,0.171366,0.885021,-0.410459,8.112773,8/8
+profitability_only,wrds_rank_composite_long_only,0.162877,0.187356,0.869342,-0.420914,9.366186,8/8
+quality_no_leverage,wrds_rank_composite_long_only,0.158924,0.187363,0.848216,-0.428311,8.905144,8/8
+quality_flip,wrds_rank_composite_long_only,0.152701,0.187642,0.813789,-0.431611,8.221977,8/8
+base,wrds_rank_composite_long_only,0.140389,0.186363,0.753309,-0.394414,6.85287,8/8
